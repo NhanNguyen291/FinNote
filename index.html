@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" class="scroll-smooth">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FinNote - Sổ tay Kiến thức Tài chính & Chứng khoán</title>
+<title>FinNote — Sổ tay Kiến thức Tài chính & Chứng khoán</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:wght@500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script>
   tailwind.config = { darkMode: 'class', theme: { extend: {
@@ -16,18 +16,21 @@
 </script>
 <link rel="stylesheet" href="style.css">
 </head>
-<body class="bg-paper text-ink dark:bg-night dark:text-slate-200 font-sans transition-colors duration-300">
+<body class="bg-paper text-ink dark:bg-night dark:text-slate-200 font-sans transition-colors duration-300 flex flex-col min-h-screen">
 
 <!-- HEADER CỐ ĐỊNH -->
 <header class="sticky top-0 z-30 bg-paper/90 dark:bg-night/90 backdrop-blur border-b border-emerald-100 dark:border-line">
-  <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center gap-3">
-    <a href="#" class="flex items-center gap-2 mr-auto">
-      <span class="font-serif text-xl font-semibold text-emerald-700 dark:text-emerald-400">FinNote</span>
+  <div class="max-w-6xl mx-auto px-4 py-3 flex items-center gap-3">
+    <a href="#" id="brandLogo" class="flex items-center mr-auto">
+      <span class="font-serif text-xl font-bold tracking-tight text-emerald-700 dark:text-emerald-400">FinNote</span>
     </a>
-    <input id="search" type="search" placeholder="Tìm thuật ngữ, chỉ số, mô hình nến…"
-      class="order-3 sm:order-none w-full sm:w-72 px-3 py-2 rounded-lg bg-white dark:bg-card border border-emerald-100 dark:border-line focus:outline-none focus:ring-2 focus:ring-emerald-500">
+    <div class="relative w-48 sm:w-64">
+      <input id="headerSearch" type="search" placeholder="Tìm nhanh… (phím /)"
+        class="w-full pl-3 pr-8 py-1.5 text-sm rounded-lg bg-white dark:bg-card border border-emerald-100 dark:border-line focus:outline-none focus:ring-2 focus:ring-emerald-500">
+      <kbd class="hidden sm:inline-block absolute right-2 top-1/2 -translate-y-1/2 text-[11px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-night text-slate-400 border border-slate-200 dark:border-line">/</kbd>
+    </div>
     <button id="themeToggle" aria-label="Đổi giao diện sáng/tối"
-      class="w-10 h-10 rounded-lg border border-emerald-100 dark:border-line hover:bg-emerald-50 dark:hover:bg-emerald-950/40">🌙</button>
+      class="w-9 h-9 rounded-lg border border-emerald-100 dark:border-line bg-white/80 dark:bg-card hover:bg-emerald-50 dark:hover:bg-emerald-950/40 shrink-0">🌙</button>
   </div>
   <nav class="max-w-6xl mx-auto px-4 flex gap-1 overflow-x-auto" id="tabs">
     <button data-tab="modules" class="tab-btn">1. Kiến thức</button>
@@ -37,35 +40,97 @@
   </nav>
 </header>
 
-<main class="max-w-6xl mx-auto px-4 py-8">
-  <!-- TAB 1 -->
+<!-- HERO BANNER & THỐNG KÊ TỔNG QUAN -->
+<section id="heroBanner" class="hero-surface">
+  <div class="max-w-6xl mx-auto px-4 py-7 sm:py-9">
+    <div class="grid lg:grid-cols-12 gap-6 items-center">
+      <!-- Cột trái: Định vị + Tìm kiếm lớn + Từ khóa hot -->
+      <div class="lg:col-span-7 space-y-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100/80 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/50">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          Sổ tay Học tập & Tra cứu Nghiệp vụ
+        </div>
+        <h1 class="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold leading-tight text-slate-900 dark:text-white">
+          Cẩm nang Phân tích Tài chính &amp; Đầu tư Chứng khoán Việt Nam
+        </h1>
+        <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-2xl">
+          Hệ thống hóa kiến thức cơ chế giao dịch, từ điển vĩ mô – tiền tệ, công thức định giá và 44 mô hình nến Nhật trực quan.
+        </p>
+
+        <!-- Thanh tìm kiếm trung tâm -->
+        <div class="relative max-w-xl">
+          <input id="heroSearch" type="search" placeholder="Nhập thuật ngữ, chỉ số, mô hình nến cần tra cứu…"
+            class="w-full pl-4 pr-11 py-3 rounded-xl bg-white dark:bg-card border-2 border-emerald-200 dark:border-line shadow-sm focus:outline-none focus:border-emerald-500 text-sm sm:text-base">
+          <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-emerald-600 dark:text-emerald-400">🔍</span>
+        </div>
+
+        <!-- Từ khóa gợi ý nhanh -->
+        <div class="flex flex-wrap items-center gap-1.5 text-xs">
+          <span class="text-slate-500 dark:text-slate-400 mr-1">Gợi ý nhanh:</span>
+          <button type="button" class="hot-tag px-2.5 py-1 rounded-md bg-white/90 dark:bg-card border border-emerald-100 dark:border-line hover:border-emerald-500 font-medium">P/E</button>
+          <button type="button" class="hot-tag px-2.5 py-1 rounded-md bg-white/90 dark:bg-card border border-emerald-100 dark:border-line hover:border-emerald-500 font-medium">ROE</button>
+          <button type="button" class="hot-tag px-2.5 py-1 rounded-md bg-white/90 dark:bg-card border border-emerald-100 dark:border-line hover:border-emerald-500 font-medium">Nến Búa</button>
+          <button type="button" class="hot-tag px-2.5 py-1 rounded-md bg-white/90 dark:bg-card border border-emerald-100 dark:border-line hover:border-emerald-500 font-medium">T+2</button>
+          <button type="button" class="hot-tag px-2.5 py-1 rounded-md bg-white/90 dark:bg-card border border-emerald-100 dark:border-line hover:border-emerald-500 font-medium">Lãi suất</button>
+        </div>
+      </div>
+
+      <!-- Cột phải: Thẻ "Nổi bật hôm nay" -->
+      <div class="lg:col-span-5">
+        <div id="spotlightCard" class="note-card card-hover border-emerald-200 dark:border-emerald-900/60 shadow-sm"></div>
+      </div>
+    </div>
+
+    <!-- 4 Thẻ đếm nhanh (Quick Stats) -->
+    <div id="quickStats" class="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-6 pt-5 border-t border-emerald-200/60 dark:border-line"></div>
+  </div>
+</section>
+
+<!-- NỘI DUNG CHÍNH -->
+<main class="max-w-6xl w-full mx-auto px-4 py-8 flex-1">
+  <!-- TAB 1: BỐ CỤC TẠP CHÍ (MỤC LỤC NEO TRÁI + NỘI DUNG PHẢI) -->
   <section id="tab-modules" class="tab-panel">
-    <h1 class="font-serif text-3xl font-semibold mb-1">Kiến thức</h1>
-    <p class="text-slate-500 dark:text-slate-400 mb-5">Đọc theo chuyên đề, mỗi bài kèm lưu ý thực tế.</p>
+    <div class="mb-5">
+      <h2 class="font-serif text-2xl sm:text-3xl font-semibold mb-1">Chuyên đề kiến thức</h2>
+      <p class="text-slate-500 dark:text-slate-400">Đọc theo hệ thống chuyên đề, mỗi bài kèm điểm cốt lõi và lưu ý thực tế trên sàn Việt Nam.</p>
+    </div>
     <div id="moduleFilter" class="flex flex-wrap gap-2 mb-6"></div>
-    <div id="moduleList" class="space-y-8"></div>
+    <div id="moduleEditorial" class="grid lg:grid-cols-12 gap-7 items-start">
+      <aside id="moduleTocWrap" class="hidden lg:block lg:col-span-4 sticky top-28 note-card !p-4">
+        <p class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-2.5">Mục lục chuyên đề</p>
+        <div id="moduleToc" class="space-y-1 max-h-[65vh] overflow-y-auto pr-1"></div>
+      </aside>
+      <div id="moduleList" class="lg:col-span-8 space-y-10"></div>
+    </div>
   </section>
 
-  <!-- TAB 2 -->
+  <!-- TAB 2: TỪ ĐIỂN THUẬT NGỮ (THANH CHỮ CÁI A-Z + THẺ NGANG THANH THOÁT) -->
   <section id="tab-glossary" class="tab-panel hidden">
-    <h1 class="font-serif text-3xl font-semibold mb-1">Từ điển thuật ngữ</h1>
-    <p class="text-slate-500 dark:text-slate-400 mb-5">Thuật ngữ, nghĩa tiếng Anh và tác động lên thị trường.</p>
-    <div id="glossaryFilter" class="flex flex-wrap gap-2 mb-6"></div>
-    <div id="glossaryList" class="grid md:grid-cols-2 gap-4"></div>
+    <div class="mb-5">
+      <h2 class="font-serif text-2xl sm:text-3xl font-semibold mb-1">Từ điển 4 trụ cột</h2>
+      <p class="text-slate-500 dark:text-slate-400">Tra cứu nhanh thuật ngữ chuyên ngành, nghĩa tiếng Anh và tác động lên thị trường.</p>
+    </div>
+    <div id="glossaryFilter" class="flex flex-wrap gap-2 mb-3"></div>
+    <div id="glossaryAlpha" class="flex flex-wrap gap-1.5 mb-6"></div>
+    <div id="glossaryList" class="space-y-3"></div>
   </section>
 
-  <!-- TAB 3 -->
+  <!-- TAB 3: CHỈ SỐ & CÔNG THỨC (FINTECH METRIC CARDS) -->
   <section id="tab-ratios" class="tab-panel hidden">
-    <h1 class="font-serif text-3xl font-semibold mb-1">Chỉ số & Công thức</h1>
-    <p class="text-slate-500 dark:text-slate-400 mb-5">Các chỉ số chính.</p>
+    <div class="mb-5">
+      <h2 class="font-serif text-2xl sm:text-3xl font-semibold mb-1">Chỉ số &amp; Công thức</h2>
+      <p class="text-slate-500 dark:text-slate-400">Tổng hợp các chỉ số cốt lõi, công thức tính và ví dụ minh họa thực tế. Bấm vào từng thẻ để xem phân tích chi tiết.</p>
+    </div>
     <div id="ratioFilter" class="flex flex-wrap gap-2 mb-6"></div>
     <div id="ratioList" class="grid md:grid-cols-2 gap-4"></div>
   </section>
 
-  <!-- TAB 4: MÔ HÌNH NẾN NHẬT (44 MÔ HÌNH) -->
+  <!-- TAB 4: MÔ HÌNH NẾN NHẬT (LƯỚI 3 CỘT TRỰC QUAN) -->
   <section id="tab-candles" class="tab-panel hidden">
-    <h1 class="font-serif text-3xl font-semibold mb-1">Bảng tổng hợp 44 mô hình nến Nhật</h1>
-    <p class="text-slate-500 dark:text-slate-400 mb-5">Hiểu tâm lý bên mua – bên bán đằng sau cấu trúc OHLC, bối cảnh xuất hiện và nguyên tắc xác nhận tín hiệu. Bấm vào hình nến để phóng to.</p>
+    <div class="mb-5">
+      <h2 class="font-serif text-2xl sm:text-3xl font-semibold mb-1">Bảng tổng hợp 44 mô hình nến Nhật</h2>
+      <p class="text-slate-500 dark:text-slate-400">Hiểu tâm lý bên mua – bên bán đằng sau cấu trúc OHLC, bối cảnh xuất hiện và nguyên tắc xác nhận tín hiệu.</p>
+    </div>
 
     <!-- Khung tóm tắt tâm lý OHLC -->
     <div class="grid sm:grid-cols-3 gap-3 mb-6">
@@ -87,11 +152,35 @@
       <div id="candleGroupFilter" class="flex flex-wrap gap-2"></div>
       <div id="candleSignalFilter" class="flex flex-wrap gap-2"></div>
     </div>
-    <div id="candleList" class="grid md:grid-cols-2 gap-4"></div>
+    <div id="candleList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
   </section>
 
   <p id="emptyState" class="hidden text-center text-slate-500 py-10">Không có kết quả. Thử từ khóa khác hoặc chọn bộ lọc “Tất cả”.</p>
 </main>
+
+<!-- FOOTER CHUYÊN NGHIỆP -->
+<footer class="border-t border-emerald-100 dark:border-line bg-white/80 dark:bg-card/80 backdrop-blur mt-12">
+  <div class="max-w-6xl mx-auto px-4 py-8">
+    <div class="flex flex-col md:flex-row justify-between gap-6 pb-6 border-b border-emerald-100/80 dark:border-line">
+      <div class="max-w-md">
+        <span class="font-serif text-lg font-bold text-emerald-700 dark:text-emerald-400">FinNote</span>
+        <p class="text-sm text-slate-600 dark:text-slate-400 mt-1.5">
+          Sổ tay tổng hợp kiến thức nền tảng về thị trường chứng khoán Việt Nam, kinh tế vĩ mô, phân tích chỉ số tài chính và mô hình nến Nhật.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium text-slate-600 dark:text-slate-300 items-center">
+        <button type="button" data-jump="modules" class="hover:text-emerald-600">1. Kiến thức</button>
+        <button type="button" data-jump="glossary" class="hover:text-emerald-600">2. Từ điển thuật ngữ</button>
+        <button type="button" data-jump="ratios" class="hover:text-emerald-600">3. Chỉ số &amp; Công thức</button>
+        <button type="button" data-jump="candles" class="hover:text-emerald-600">4. Mô hình Nến Nhật</button>
+      </div>
+    </div>
+    <div class="pt-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+      <p><strong>Miễn trừ trách nhiệm:</strong> Nội dung chỉ mang tính chất tham khảo, phục vụ mục đích học tập và nghiên cứu.</p>
+      <p>© 2026 FinNote</p>
+    </div>
+  </div>
+</footer>
 
 <script src="data.js"></script>
 <script src="app.js"></script>

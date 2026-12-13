@@ -1,10 +1,11 @@
-/* FinNote VN — Logic giao diện */
+/* FinNote — Giao diện Fintech, Hero Banner, Bố cục 4 Tab & Tìm kiếm toàn trang */
 const $ = (s) => document.querySelector(s);
 const state = {
   tab: 'modules',
   q: '',
   module: 'all',
   pillar: 'all',
+  alpha: 'all',
   group: 'all',
   candleGroup: 'all',
   candleSignal: 'all'
@@ -19,48 +20,180 @@ const hl = (text) => {
   return text.replace(new RegExp(`(${esc})`, 'gi'), '<mark>$1</mark>');
 };
 const chips = (el, items, current, onPick) => {
+  if (!el) return;
   el.innerHTML = [['all', 'Tất cả'], ...items.map((i) => Array.isArray(i) ? i : [i, i])]
     .map(([v, l]) => `<button class="chip ${current === v ? 'active' : ''}" data-v="${v}">${l}</button>`).join('');
   el.querySelectorAll('.chip').forEach((b) => (b.onclick = () => onPick(b.dataset.v)));
 };
 const setEmpty = (n) => $('#emptyState').classList.toggle('hidden', n > 0);
 
-/* ---------- Tab 1: Kiến thức ---------- */
+/* ---------- Hero Banner: Quick Stats & Spotlight ngẫu nhiên ---------- */
+function initHero() {
+  const totalLessons = LEARNING_MODULES.reduce((sum, m) => sum + m.lessons.length, 0);
+  const stats = [
+    { tab: 'modules', count: `${totalLessons} Bài học`, label: 'Chuyên đề Kiến thức', sub: `${LEARNING_MODULES.length} nhóm nội dung` },
+    { tab: 'glossary', count: `${GLOSSARY_TERMS.length} Thuật ngữ`, label: 'Từ điển 4 Trụ cột', sub: 'Vĩ mô – Tiền tệ – Tỷ giá' },
+    { tab: 'ratios', count: `${FINANCIAL_RATIOS.length} Chỉ số`, label: 'Chỉ số & Công thức', sub: 'Kèm ví dụ thực tế' },
+    { tab: 'candles', count: `${CANDLESTICK_PATTERNS.length} Mô hình`, label: 'Mô hình Nến Nhật', sub: 'Biểu đồ OHLC trực quan' }
+  ];
+
+  $('#quickStats').innerHTML = stats.map((s) => `
+    <button type="button" data-jump="${s.tab}"
+      class="note-card card-hover !p-3.5 text-left flex flex-col justify-between group cursor-pointer">
+      <div class="flex items-center justify-between">
+        <span class="text-lg sm:text-xl font-bold text-emerald-700 dark:text-emerald-400">${s.count}</span>
+        <span class="text-slate-400 group-hover:text-emerald-600 group-hover:translate-x-0.5 transition-transform">→</span>
+      </div>
+      <p class="font-semibold text-sm mt-1">${s.label}</p>
+      <p class="text-xs text-slate-500 dark:text-slate-400">${s.sub}</p>
+    </button>
+  `).join('');
+
+  // Chọn ngẫu nhiên 1 chỉ số hoặc 1 mô hình nến nổi bật hôm nay
+  const pickRatio = Math.random() < 0.5 && FINANCIAL_RATIOS.length > 0;
+  if (pickRatio) {
+    const idx = Math.floor(Math.random() * FINANCIAL_RATIOS.length);
+    const r = FINANCIAL_RATIOS[idx];
+    $('#spotlightCard').innerHTML = `
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">✦ Tiêu điểm hôm nay</span>
+        <span class="badge">${r.group}</span>
+      </div>
+      <h3 class="font-serif text-xl font-bold mb-1">${r.name}</h3>
+      <p class="text-xs italic text-slate-500 mb-2.5">${r.fullName || ''}</p>
+      <div class="formula-dark mb-3 text-xs">${r.formula}</div>
+      <p class="text-sm text-slate-600 dark:text-slate-300 mb-3">${r.meaning}</p>
+      <button type="button" onclick="openRatioModal(${idx})" class="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">
+        Xem phân tích chi tiết &amp; ví dụ →
+      </button>
+    `;
+  } else {
+    const idx = Math.floor(Math.random() * CANDLESTICK_PATTERNS.length);
+    const p = CANDLESTICK_PATTERNS[idx];
+    $('#spotlightCard').innerHTML = `
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">✦ Mô hình nến hôm nay</span>
+        <span class="badge badge-${p.signal}">${p.signalLabel}</span>
+      </div>
+      <div class="flex items-center gap-3 mb-2.5">
+        <div class="w-24 h-20 rounded-lg border border-emerald-100 dark:border-line bg-paper dark:bg-night grid place-items-center shrink-0">
+          ${buildCandleSVGMarkup(p, 88, 72)}
+        </div>
+        <div>
+          <h3 class="font-serif text-lg font-bold leading-snug">${p.name}</h3>
+          <p class="text-xs italic text-slate-500">${p.english}</p>
+          <span class="badge mt-1.5">${p.group}</span>
+        </div>
+      </div>
+      <p class="text-sm text-slate-600 dark:text-slate-300 line-clamp-2 mb-3">${p.psychology}</p>
+      <button type="button" onclick="openCandleModal(${idx})" class="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">
+        Phóng to biểu đồ &amp; ý tưởng giao dịch →
+      </button>
+    `;
+  }
+
+  // Gắn sự kiện từ khóa hot & nút nhảy tab
+  document.querySelectorAll('.hot-tag').forEach((btn) => {
+    btn.onclick = () => syncSearchInput(btn.textContent.trim());
+  });
+  document.querySelectorAll('[data-jump]').forEach((btn) => {
+    btn.onclick = () => {
+      switchTab(btn.dataset.jump);
+      window.scrollTo({ top: $('#tabs').offsetTop - 10, behavior: 'smooth' });
+    };
+  });
+}
+
+/* ---------- Tab 1: Chuyên đề (Bố cục Tạp chí: Mục lục trái 30% + Bài học phải 70%) ---------- */
 function renderModules() {
   chips($('#moduleFilter'), LEARNING_MODULES.map((m) => m.name), state.module, (v) => { state.module = v; renderModules(); });
+  const visibleModules = LEARNING_MODULES.filter((m) => state.module === 'all' || m.name === state.module);
+
+  // Mục lục neo bên trái
+  const tocEl = $('#moduleToc');
+  if (tocEl) {
+    tocEl.innerHTML = visibleModules.map((m, i) => `
+      <div class="mb-2">
+        <a href="#mod-sec-${i}" class="toc-link font-semibold text-slate-800 dark:text-slate-200">${m.name}</a>
+        <div class="pl-3 mt-0.5 space-y-0.5 border-l border-emerald-100 dark:border-line ml-2">
+          ${m.lessons.map((l, j) => `<a href="#lesson-${i}-${j}" class="toc-link !text-xs !py-1">${l.title}</a>`).join('')}
+        </div>
+      </div>
+    `).join('');
+  }
+
   let count = 0;
-  $('#moduleList').innerHTML = LEARNING_MODULES.filter((m) => state.module === 'all' || m.name === state.module).map((m) => {
-    const lessons = m.lessons.filter((l) => match(l.title, l.summary, l.practicalNote, ...l.keyPoints));
+  $('#moduleList').innerHTML = visibleModules.map((m, i) => {
+    const lessons = m.lessons.filter((l) => match(m.name, l.title, l.summary, l.practicalNote, ...l.keyPoints));
     count += lessons.length;
     if (!lessons.length) return '';
-    return `<div><h2 class="font-serif text-xl font-semibold mb-3 text-emerald-700 dark:text-emerald-400">${m.name}</h2>
-      <div class="grid md:grid-cols-2 gap-4">${lessons.map((l) => `
-        <article class="note-card prose-note">
-          <h3 class="font-semibold text-lg mb-1">${hl(l.title)}</h3>
-          <p class="text-slate-600 dark:text-slate-300 mb-3">${hl(l.summary)}</p>
-          <ul class="list-disc pl-5 mb-3 space-y-1">${l.keyPoints.map((k) => `<li>${hl(k)}</li>`).join('')}</ul>
-          <div class="practical text-sm"><strong>Lưu ý thực tế:</strong> ${hl(l.practicalNote)}</div>
-        </article>`).join('')}</div></div>`;
+    return `
+      <div id="mod-sec-${i}" class="scroll-mt-28">
+        <div class="flex items-center gap-3 mb-4 pb-2 border-b border-emerald-100 dark:border-line">
+          <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white text-xs font-bold grid place-items-center shrink-0">0${i + 1}</span>
+          <h3 class="font-serif text-xl sm:text-2xl font-bold text-emerald-800 dark:text-emerald-400">${m.name}</h3>
+        </div>
+        <div class="space-y-4">
+          ${lessons.map((l, j) => `
+            <article id="lesson-${i}-${j}" class="note-card card-hover prose-note scroll-mt-28">
+              <h4 class="font-semibold text-lg mb-1.5 text-slate-900 dark:text-white">${hl(l.title)}</h4>
+              <p class="text-slate-600 dark:text-slate-300 mb-3">${hl(l.summary)}</p>
+              <ul class="list-disc pl-5 mb-3.5 space-y-1.5 text-sm sm:text-base">${l.keyPoints.map((k) => `<li>${hl(k)}</li>`).join('')}</ul>
+              <div class="practical text-sm"><strong>Lưu ý thực tế:</strong> ${hl(l.practicalNote)}</div>
+            </article>`).join('')}
+        </div>
+      </div>`;
   }).join('');
   setEmpty(count);
 }
 
-/* ---------- Tab 2: Từ điển ---------- */
+/* ---------- Tab 2: Từ điển (Thanh chữ cái A-Z + Thẻ ngang thanh thoát) ---------- */
 function renderGlossary() {
   chips($('#glossaryFilter'), GLOSSARY_PILLARS, state.pillar, (v) => { state.pillar = v; renderGlossary(); });
-  const list = GLOSSARY_TERMS.filter((t) => (state.pillar === 'all' || t.pillar === state.pillar) && match(t.term, t.english, t.definition, t.marketImpact));
+
+  // Tạo thanh chữ cái A-Z động từ danh sách thuật ngữ
+  const letters = [...new Set(GLOSSARY_TERMS.map((t) => norm(t.term.trim())[0]?.toUpperCase()).filter(Boolean))].sort();
+  const alphaEl = $('#glossaryAlpha');
+  if (alphaEl) {
+    alphaEl.innerHTML = ['all', ...letters].map((ch) => `
+      <button type="button" data-alpha="${ch}" class="alpha-btn ${state.alpha === ch ? 'active' : ''}">
+        ${ch === 'all' ? 'A–Z' : ch}
+      </button>
+    `).join('');
+    alphaEl.querySelectorAll('.alpha-btn').forEach((b) => {
+      b.onclick = () => { state.alpha = b.dataset.alpha; renderGlossary(); };
+    });
+  }
+
+  const list = GLOSSARY_TERMS.filter((t) => {
+    const firstChar = norm(t.term.trim())[0]?.toUpperCase();
+    return (state.pillar === 'all' || t.pillar === state.pillar) &&
+      (state.alpha === 'all' || firstChar === state.alpha) &&
+      match(t.term, t.english, t.definition, t.marketImpact);
+  });
+
   $('#glossaryList').innerHTML = list.map((t) => `
-    <article class="note-card">
-      <span class="badge">${t.pillar}</span>
-      <h3 class="font-semibold text-lg mt-2">${hl(t.term)}</h3>
-      <p class="text-sm italic text-slate-500 mb-2">${hl(t.english)}</p>
-      <p class="mb-3">${hl(t.definition)}</p>
-      <div class="practical text-sm"><strong>Tác động thị trường:</strong> ${hl(t.marketImpact)}</div>
+    <article class="note-card card-hover grid md:grid-cols-12 gap-4 items-start">
+      <div class="md:col-span-4 md:border-r md:border-emerald-100 md:dark:border-line md:pr-4">
+        <span class="badge mb-2">${t.pillar}</span>
+        <h3 class="font-serif font-bold text-lg text-slate-900 dark:text-white">${hl(t.term)}</h3>
+        <p class="text-xs italic text-slate-500 mt-0.5">${hl(t.english)}</p>
+      </div>
+      <div class="md:col-span-8 space-y-2.5">
+        <p class="text-sm sm:text-base leading-relaxed">${hl(t.definition)}</p>
+        <div class="practical text-sm"><strong>Tác động thị trường:</strong> ${hl(t.marketImpact)}</div>
+      </div>
     </article>`).join('');
   setEmpty(list.length);
 }
 
-/* ---------- Tab 3: Chỉ số ---------- */
+/* ---------- Tab 3: Chỉ số & Công thức (Fintech Metric Card) ---------- */
+function getRatioLevel(r) {
+  if (r.level) return r.level;
+  const advKeys = ['WACC', 'CFO/LNST', 'NIM', 'NPL', 'EV/EBITDA', 'FCFF', 'CAR', 'LLCR'];
+  return advKeys.some((k) => r.name.toUpperCase().includes(k)) ? 'Nâng cao' : 'Cơ bản';
+}
+
 function openRatioModal(idx) {
   const r = FINANCIAL_RATIOS[idx];
   if (!r) return;
@@ -79,27 +212,28 @@ function openRatioModal(idx) {
     modal.onclick = (e) => { if (e.target === modal || e.target.id === 'closeRatioModal') modal.classList.add('hidden'); };
   }
 
+  const level = getRatioLevel(r);
   $('#ratioModalBody').innerHTML = `
-    <span class="badge mb-2">${r.group}</span>
-    <h3 class="font-serif text-2xl font-semibold pr-8">${r.name}</h3>
-    <p class="text-sm italic text-slate-500 mb-3">${r.fullName || ''}</p>
-
-    <div class="formula mb-4 text-sm font-semibold text-emerald-800 dark:text-emerald-300">
-      Công thức: ${r.formula}
+    <div class="flex flex-wrap items-center gap-1.5 mb-2">
+      <span class="badge">${r.group}</span>
+      <span class="badge ${level === 'Nâng cao' ? 'badge-level-adv' : ''}">${level}</span>
     </div>
-
+    <h3 class="font-serif text-2xl font-bold pr-8">${r.name}</h3>
+    <p class="text-sm italic text-slate-500 mb-3">${r.fullName || ''}</p>
+    <div class="formula-dark mb-4">
+      <span class="text-slate-400 text-xs block mb-0.5">CÔNG THỨC TÍNH</span>
+      ${r.formula}
+    </div>
     <div class="space-y-3 text-sm leading-relaxed">
       <div>
-        <p class="font-semibold text-emerald-700 dark:text-emerald-400 mb-0.5">Ý nghĩa phân tích:</p>
-        <p>${r.detail || r.meaning}</p>
+        <p class="font-semibold text-emerald-700 dark:text-emerald-400 mb-0.5">Bản chất &amp; Ý nghĩa phân tích:</p>
+        <div>${r.detail || r.meaning}</div>
       </div>
-
       ${r.benchmark ? `
       <div>
-        <p class="font-semibold text-emerald-700 dark:text-emerald-400 mb-0.5">Ngưỡng tham chiếu thực tế:</p>
+        <p class="font-semibold text-emerald-700 dark:text-emerald-400 mb-0.5">Ngưỡng tham chiếu trên thực tế:</p>
         <p>${r.benchmark}</p>
       </div>` : ''}
-
       ${r.example ? `
       <div class="practical">
         <p class="font-semibold mb-0.5">Ví dụ minh họa:</p>
@@ -115,34 +249,42 @@ function renderRatios() {
   chips($('#ratioFilter'), RATIO_GROUPS, state.group, (v) => { state.group = v; renderRatios(); });
   const list = FINANCIAL_RATIOS
     .map((r, rawIdx) => ({ ...r, rawIdx }))
-    .filter((r) => (state.group === 'all' || r.group === state.group) && match(r.name, r.fullName || '', r.formula, r.meaning, r.detail || '', r.warning));
+    .filter((r) => (state.group === 'all' || r.group === state.group) && match(r.name, r.fullName || '', r.formula, r.meaning, r.detail || ''));
 
-  $('#ratioList').innerHTML = list.map((r) => `
-    <article onclick="openRatioModal(${r.rawIdx})" role="button" tabindex="0"
-      onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openRatioModal(${r.rawIdx})}"
-      class="note-card cursor-pointer hover:border-emerald-500 transition-colors flex flex-col justify-between">
-      <div>
-        <div class="flex justify-between items-center mb-2">
-          <h3 class="font-semibold text-lg">${hl(r.name)}</h3>
-          <span class="badge">${r.group}</span>
+  $('#ratioList').innerHTML = list.map((r) => {
+    const level = getRatioLevel(r);
+    return `
+      <article onclick="openRatioModal(${r.rawIdx})" role="button" tabindex="0"
+        onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openRatioModal(${r.rawIdx})}"
+        class="note-card card-hover cursor-pointer flex flex-col justify-between group">
+        <div>
+          <div class="flex items-start justify-between gap-2 mb-2.5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="badge">${r.group}</span>
+              <span class="badge ${level === 'Nâng cao' ? 'badge-level-adv' : ''}">${level}</span>
+            </div>
+            <span class="w-7 h-7 rounded-lg border border-emerald-100 dark:border-line grid place-items-center text-xs text-slate-500 group-hover:bg-emerald-600 group-hover:text-white group-hover:border-emerald-600 transition-colors" title="Xem chi tiết">↗</span>
+          </div>
+          <h3 class="font-serif font-bold text-xl mb-1">${hl(r.name)}</h3>
+          ${r.fullName ? `<p class="text-xs italic text-slate-500 mb-3 line-clamp-1">${hl(r.fullName)}</p>` : ''}
+          <div class="formula-dark mb-3">${hl(r.formula)}</div>
+          <p class="text-sm sm:text-base text-slate-700 dark:text-slate-300 mb-3">${hl(r.meaning)}</p>
         </div>
-        <p class="formula mb-3">${hl(r.formula)}</p>
-        <p class="mb-3">${hl(r.meaning)}</p>
-      </div>
-      <div>
-        <p class="text-xs font-medium text-emerald-700 dark:text-emerald-400 text-right">Bấm để xem chi tiết →</p>
-      </div>
-    </article>`).join('');
+        <p class="text-xs font-semibold text-emerald-700 dark:text-emerald-400 pt-2 border-t border-emerald-100/70 dark:border-line flex items-center justify-between">
+          <span>Xem phân tích &amp; ví dụ thực tế</span>
+          <span>→</span>
+        </p>
+      </article>`;
+  }).join('');
   setEmpty(list.length);
 }
 
-/* ---------- Tab 4: Mô hình Nến Nhật (Vẽ SVG có bối cảnh xu hướng) ---------- */
-function buildCandleSVGMarkup(p, width = 128, height = 104) {
+/* ---------- Tab 4: Mô hình Nến Nhật (Lưới 3 cột + Hình SVG lớn phía trên) ---------- */
+function buildCandleSVGMarkup(p, width = 200, height = 124) {
   if (p.image) {
     return `<img src="${p.image}" alt="${p.name}" class="w-full h-full object-contain rounded-lg">`;
   }
 
-  // Tạo 2 nến dẫn xu hướng mờ phía trước để dễ hình dung bối cảnh
   const lead = p.trend === 'down'
     ? [{ o: 14, h: 10, l: 38, c: 34, ghost: true }, { o: 32, h: 28, l: 58, c: 54, ghost: true }]
     : p.trend === 'up'
@@ -151,28 +293,26 @@ function buildCandleSVGMarkup(p, width = 128, height = 104) {
 
   const all = [...lead, ...p.candles];
   const n = all.length;
-  const w = 128, h = 104;
+  const w = 148, h = 104;
   const step = w / (n + 1);
-  const bodyW = Math.min(13, Math.max(6.5, step * 0.54));
+  const bodyW = Math.min(14, Math.max(7, step * 0.52));
 
-  // Vẽ đường hỗ trợ hoặc kháng cự nét đứt nếu có
   let levelLine = '';
   if (p.level === 'support') {
     const maxL = Math.max(...p.candles.map((c) => c.l));
-    levelLine = `<line x1="6" y1="${Math.min(97, maxL + 2)}" x2="${w - 6}" y2="${Math.min(97, maxL + 2)}" stroke="#10B981" stroke-width="1.2" stroke-dasharray="3 2" opacity="0.75" />`;
+    levelLine = `<line x1="8" y1="${Math.min(97, maxL + 2)}" x2="${w - 8}" y2="${Math.min(97, maxL + 2)}" stroke="#10B981" stroke-width="1.2" stroke-dasharray="3 2" opacity="0.75" />`;
   } else if (p.level === 'resistance') {
     const minH = Math.min(...p.candles.map((c) => c.h));
-    levelLine = `<line x1="6" y1="${Math.max(7, minH - 2)}" x2="${w - 6}" y2="${Math.max(7, minH - 2)}" stroke="#EF4444" stroke-width="1.2" stroke-dasharray="3 2" opacity="0.75" />`;
+    levelLine = `<line x1="8" y1="${Math.max(7, minH - 2)}" x2="${w - 8}" y2="${Math.max(7, minH - 2)}" stroke="#EF4444" stroke-width="1.2" stroke-dasharray="3 2" opacity="0.75" />`;
   }
 
-  // Khung bao nhẹ quanh cụm nến chính để phân biệt với nến dẫn xu hướng
   let highlightBox = '';
   if (lead.length > 0) {
     const startX = step * (lead.length + 0.45);
     const endX = step * (n + 0.55);
     const minY = Math.max(4, Math.min(...p.candles.map((c) => c.h)) - 5);
     const maxY = Math.min(100, Math.max(...p.candles.map((c) => c.l)) + 5);
-    highlightBox = `<rect x="${startX}" y="${minY}" width="${endX - startX}" height="${maxY - minY}" rx="4" fill="#10B981" fill-opacity="0.07" stroke="#10B981" stroke-opacity="0.28" stroke-width="1" />`;
+    highlightBox = `<rect x="${startX}" y="${minY}" width="${endX - startX}" height="${maxY - minY}" rx="4" fill="#10B981" fill-opacity="0.08" stroke="#10B981" stroke-opacity="0.3" stroke-width="1" />`;
   }
 
   const shapes = all.map((c, idx) => {
@@ -186,7 +326,7 @@ function buildCandleSVGMarkup(p, width = 128, height = 104) {
 
     return `
       <g opacity="${opacity}">
-        <line x1="${cx}" y1="${c.h}" x2="${cx}" y2="${c.l}" stroke="${color}" stroke-width="1.7" stroke-linecap="round" />
+        <line x1="${cx}" y1="${c.h}" x2="${cx}" y2="${c.l}" stroke="${color}" stroke-width="1.8" stroke-linecap="round" />
         <rect x="${cx - bodyW / 2}" y="${top}" width="${bodyW}" height="${bodyH}" rx="1.5" fill="${color}" />
       </g>
     `;
@@ -217,12 +357,12 @@ function openCandleModal(idx) {
       <span class="badge">${p.group}</span>
       <span class="badge badge-${p.signal}">${p.signalLabel}</span>
     </div>
-    <h3 class="font-serif text-2xl font-semibold">${p.name}</h3>
+    <h3 class="font-serif text-2xl font-bold">${p.name}</h3>
     <p class="text-sm italic text-slate-500 mb-4">${p.english}</p>
     <div class="w-full h-52 rounded-xl border border-emerald-100 dark:border-line bg-paper dark:bg-night grid place-items-center mb-4 p-2">
-      ${buildCandleSVGMarkup(p, 260, 190)}
+      ${buildCandleSVGMarkup(p, 280, 190)}
     </div>
-    <p class="text-sm mb-2"><strong>Tâm lý & Nhận diện:</strong> ${p.psychology}</p>
+    <p class="text-sm mb-2"><strong>Tâm lý &amp; Nhận diện:</strong> ${p.psychology}</p>
     <p class="text-sm text-slate-600 dark:text-slate-300 mb-3"><strong>Bối cảnh xuất hiện:</strong> ${p.context}</p>
     <div class="practical text-sm"><strong>Ý tưởng giao dịch:</strong> ${p.tradeIdea}</div>
   `;
@@ -243,39 +383,42 @@ function renderCandles() {
     .filter((p) =>
       (state.candleGroup === 'all' || p.group === state.candleGroup) &&
       (state.candleSignal === 'all' || p.signal === state.candleSignal) &&
-      match(p.name, p.english, p.psychology, p.context, p.tradeIdea)
+      match(p.name, p.english, p.group, p.signalLabel, p.psychology, p.context, p.tradeIdea)
     );
 
   $('#candleList').innerHTML = list.map((p) => `
-    <article class="note-card flex flex-col justify-between">
+    <article class="note-card card-hover flex flex-col justify-between">
       <div>
-        <div class="flex items-start justify-between gap-3 mb-3">
-          <div>
-            <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
-              <span class="badge">${p.group}</span>
-              <span class="badge badge-${p.signal}">${p.signalLabel}</span>
-            </div>
-            <h3 class="font-semibold text-lg leading-snug">${hl(p.name)}</h3>
-            <p class="text-sm italic text-slate-500">${hl(p.english)}</p>
-          </div>
-          <button type="button" onclick="openCandleModal(${p.rawIdx})" title="Bấm để phóng to hình minh họa"
-            class="candle-box hover:border-emerald-500 transition-colors cursor-zoom-in">
-            ${buildCandleSVGMarkup(p, 120, 96)}
-          </button>
+        <button type="button" onclick="openCandleModal(${p.rawIdx})" title="Bấm để phóng to hình minh họa"
+          class="candle-banner-box mb-3.5 group cursor-zoom-in">
+          ${buildCandleSVGMarkup(p, 210, 126)}
+          <span class="absolute bottom-2 right-2 text-[11px] px-2 py-0.5 rounded bg-white/90 dark:bg-card/90 text-slate-500 border border-emerald-100 dark:border-line opacity-80 group-hover:opacity-100">
+            Phóng to ⤢
+          </span>
+        </button>
+
+        <div class="flex flex-wrap items-center gap-1.5 mb-2">
+          <span class="badge">${p.group}</span>
+          <span class="badge badge-${p.signal}">${p.signalLabel}</span>
         </div>
-
-        <p class="text-sm mb-2.5"><strong>Tâm lý & Nhận diện:</strong> ${hl(p.psychology)}</p>
-        <p class="text-sm text-slate-600 dark:text-slate-300 mb-3"><strong>Bối cảnh xuất hiện:</strong> ${hl(p.context)}</p>
+        <h3 class="font-serif font-bold text-lg leading-snug">${hl(p.name)}</h3>
+        <p class="text-xs italic text-slate-500 mb-2.5">${hl(p.english)}</p>
+        <p class="text-sm mb-2"><strong>Tâm lý:</strong> ${hl(p.psychology)}</p>
+        <p class="text-xs text-slate-600 dark:text-slate-300 mb-3"><strong>Bối cảnh:</strong> ${hl(p.context)}</p>
       </div>
-
-      <div class="practical text-sm"><strong>Ý tưởng giao dịch:</strong> ${hl(p.tradeIdea)}</div>
-    </article>
-  `).join('');
-
+      <div class="practical text-xs"><strong>Ý tưởng:</strong> ${hl(p.tradeIdea)}</div>
+    </article>`).join('');
   setEmpty(list.length);
 }
 
-/* ---------- Điều phối tab, tìm kiếm, theme ---------- */
+/* ---------- Điều phối tab, tìm kiếm toàn trang & Hero Banner ---------- */
+function syncSearchInput(val) {
+  state.q = val.trim();
+  if ($('#headerSearch') && $('#headerSearch').value !== val) $('#headerSearch').value = val;
+  if ($('#heroSearch') && $('#heroSearch').value !== val) $('#heroSearch').value = val;
+  render();
+}
+
 function render() {
   let banner = $('#globalSearchBanner');
   if (!banner) {
@@ -285,11 +428,15 @@ function render() {
     $('main').insertBefore(banner, $('main').firstChild);
   }
 
-  const filterIds = ['#moduleFilter', '#glossaryFilter', '#ratioFilter', '#candleGroupFilter', '#candleSignalFilter'];
+  const filterIds = ['#moduleFilter', '#glossaryFilter', '#glossaryAlpha', '#ratioFilter', '#candleGroupFilter', '#candleSignalFilter'];
 
   if (!state.q) {
     banner.classList.add('hidden');
+    $('#heroBanner')?.classList.remove('hidden');
     $('#tabs').classList.remove('hidden');
+    $('#moduleTocWrap')?.classList.remove('lg:hidden');
+    $('#moduleList')?.classList.add('lg:col-span-8');
+    $('#moduleList')?.classList.remove('lg:col-span-12');
     filterIds.forEach((id) => $(id)?.classList.remove('hidden'));
     document.querySelectorAll('.tab-panel').forEach((p) => {
       p.classList.remove('mb-10');
@@ -304,18 +451,23 @@ function render() {
     return;
   }
 
-  // Khi gõ từ khóa: quét và hiển thị kết quả từ cả 4 mục
+  // Khi đang tìm kiếm: thu gọn Hero Banner & quét toàn bộ 4 mục
+  $('#heroBanner')?.classList.add('hidden');
   $('#tabs').classList.add('hidden');
+  $('#moduleTocWrap')?.classList.add('lg:hidden');
+  $('#moduleList')?.classList.remove('lg:col-span-8');
+  $('#moduleList')?.classList.add('lg:col-span-12');
   filterIds.forEach((id) => $(id)?.classList.add('hidden'));
 
   const saved = {
     module: state.module,
     pillar: state.pillar,
+    alpha: state.alpha,
     group: state.group,
     candleGroup: state.candleGroup,
     candleSignal: state.candleSignal
   };
-  state.module = state.pillar = state.group = state.candleGroup = state.candleSignal = 'all';
+  state.module = state.pillar = state.alpha = state.group = state.candleGroup = state.candleSignal = 'all';
 
   renderModules();
   renderGlossary();
@@ -342,16 +494,12 @@ function render() {
   banner.innerHTML = `
     <div>
       <h2 class="font-serif text-xl font-semibold">Kết quả tìm kiếm toàn trang</h2>
-      <p class="text-sm text-slate-500 dark:text-slate-400">Tìm thấy <strong>${total}</strong> kết quả cho “${state.q}” trên tất cả các mục.</p>
+      <p class="text-sm text-slate-500 dark:text-slate-400">Tìm thấy <strong>${total}</strong> kết quả cho “${state.q}”.</p>
     </div>
     <button type="button" id="clearSearchBtn" class="btn-ghost text-sm">✕ Xóa tìm kiếm</button>
   `;
   banner.classList.remove('hidden');
-  $('#clearSearchBtn').onclick = () => {
-    state.q = '';
-    $('#search').value = '';
-    render();
-  };
+  $('#clearSearchBtn').onclick = () => syncSearchInput('');
 
   setEmpty(total);
 }
@@ -360,7 +508,7 @@ function switchTab(tab) {
   state.tab = tab;
   document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
   document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('hidden', p.id !== 'tab-' + tab));
-  location.hash = tab;
+  if (tab === 'modules') $('#tabs').scrollLeft = 0;
   render();
 }
 
@@ -377,8 +525,25 @@ function initTheme() {
 
 document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('.tab-btn').forEach((b) => (b.onclick = () => switchTab(b.dataset.tab)));
-  $('#search').addEventListener('input', (e) => { state.q = e.target.value.trim(); render(); });
+  $('#headerSearch')?.addEventListener('input', (e) => syncSearchInput(e.target.value));
+  $('#heroSearch')?.addEventListener('input', (e) => syncSearchInput(e.target.value));
+  $('#brandLogo')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    syncSearchInput('');
+    switchTab('modules');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  // Phím tắt '/' để nhảy nhanh vào ô tìm kiếm
+  document.addEventListener('keydown', (e) => {
+    if (e.key === '/' && document.activeElement.tagName !== 'INPUT') {
+      e.preventDefault();
+      const targetInput = $('#heroBanner')?.classList.contains('hidden') ? $('#headerSearch') : $('#heroSearch');
+      targetInput?.focus();
+    }
+  });
+
   initTheme();
-  const start = location.hash.slice(1);
-  switchTab(['modules', 'glossary', 'ratios', 'candles'].includes(start) ? start : 'modules');
+  initHero();
+  switchTab('modules');
 });
