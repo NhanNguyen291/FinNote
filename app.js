@@ -1,4 +1,4 @@
-/* FinNote — Giao diện Fintech, Hero Banner, Bố cục 4 Tab & Tìm kiếm toàn trang */
+/* FinNote — Giao diện Fintech, 4 Ô chuyển mục & Bảng màu nến chuẩn sàn VN */
 const $ = (s) => document.querySelector(s);
 const state = {
   tab: 'modules',
@@ -27,25 +27,25 @@ const chips = (el, items, current, onPick) => {
 };
 const setEmpty = (n) => $('#emptyState').classList.toggle('hidden', n > 0);
 
-/* ---------- Hero Banner: Quick Stats & Spotlight ngẫu nhiên ---------- */
+/* ---------- Hero Banner: 4 Ô chuyển mục chính & Spotlight ---------- */
 function initHero() {
   const totalLessons = LEARNING_MODULES.reduce((sum, m) => sum + m.lessons.length, 0);
   const stats = [
-    { tab: 'modules', count: `${totalLessons} Bài học`, label: 'Chuyên đề Kiến thức', sub: `${LEARNING_MODULES.length} nhóm nội dung` },
-    { tab: 'glossary', count: `${GLOSSARY_TERMS.length} Thuật ngữ`, label: 'Từ điển 4 Trụ cột', sub: 'Vĩ mô – Tiền tệ – Tỷ giá' },
-    { tab: 'ratios', count: `${FINANCIAL_RATIOS.length} Chỉ số`, label: 'Chỉ số & Công thức', sub: 'Kèm ví dụ thực tế' },
-    { tab: 'candles', count: `${CANDLESTICK_PATTERNS.length} Mô hình`, label: 'Mô hình Nến Nhật', sub: 'Biểu đồ OHLC trực quan' }
+    { tab: 'modules', title: '1. Kiến thức', badge: `${totalLessons} bài học`, sub: `${LEARNING_MODULES.length} chuyên đề nền tảng` },
+    { tab: 'glossary', title: '2. Từ điển thuật ngữ', badge: `${GLOSSARY_TERMS.length} thuật ngữ`, sub: 'Vĩ mô – Tiền tệ – Tỷ giá' },
+    { tab: 'ratios', title: '3. Chỉ số & Công thức', badge: `${FINANCIAL_RATIOS.length} chỉ số`, sub: 'Công thức & ví dụ thực tế' },
+    { tab: 'candles', title: '4. Mô hình Nến Nhật', badge: `${CANDLESTICK_PATTERNS.length} mô hình`, sub: 'Biểu đồ OHLC trực quan' }
   ];
 
   $('#quickStats').innerHTML = stats.map((s) => `
-    <button type="button" data-jump="${s.tab}"
-      class="note-card card-hover !p-3.5 text-left flex flex-col justify-between group cursor-pointer">
-      <div class="flex items-center justify-between">
-        <span class="text-lg sm:text-xl font-bold text-emerald-700 dark:text-emerald-400">${s.count}</span>
+    <button type="button" data-tab="${s.tab}"
+      class="stat-tab note-card card-hover !p-4 text-left flex flex-col justify-between group cursor-pointer">
+      <div class="flex items-center justify-between gap-2 mb-1.5">
+        <span class="badge">${s.badge}</span>
         <span class="text-slate-400 group-hover:text-emerald-600 group-hover:translate-x-0.5 transition-transform">→</span>
       </div>
-      <p class="font-semibold text-sm mt-1">${s.label}</p>
-      <p class="text-xs text-slate-500 dark:text-slate-400">${s.sub}</p>
+      <p class="font-serif font-bold text-base sm:text-lg text-slate-900 dark:text-white leading-snug">${s.title}</p>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${s.sub}</p>
     </button>
   `).join('');
 
@@ -76,7 +76,7 @@ function initHero() {
         <span class="badge badge-${p.signal}">${p.signalLabel}</span>
       </div>
       <div class="flex items-center gap-3 mb-2.5">
-        <div class="w-24 h-20 rounded-lg border border-emerald-100 dark:border-line bg-paper dark:bg-night grid place-items-center shrink-0">
+        <div class="w-24 h-20 rounded-lg border border-slate-200 bg-white grid place-items-center shrink-0">
           ${buildCandleSVGMarkup(p, 88, 72)}
         </div>
         <div>
@@ -92,24 +92,29 @@ function initHero() {
     `;
   }
 
-  // Gắn sự kiện từ khóa hot & nút nhảy tab
+  // Gắn sự kiện từ khóa hot, 4 ô chuyển mục & link dưới Footer
   document.querySelectorAll('.hot-tag').forEach((btn) => {
     btn.onclick = () => syncSearchInput(btn.textContent.trim());
+  });
+  document.querySelectorAll('.stat-tab').forEach((btn) => {
+    btn.onclick = () => {
+      switchTab(btn.dataset.tab);
+      $('#mainContent')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
   });
   document.querySelectorAll('[data-jump]').forEach((btn) => {
     btn.onclick = () => {
       switchTab(btn.dataset.jump);
-      window.scrollTo({ top: $('#tabs').offsetTop - 10, behavior: 'smooth' });
+      $('#mainContent')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
   });
 }
 
-/* ---------- Tab 1: Chuyên đề (Bố cục Tạp chí: Mục lục trái 30% + Bài học phải 70%) ---------- */
+/* ---------- Tab 1: Chuyên đề ---------- */
 function renderModules() {
   chips($('#moduleFilter'), LEARNING_MODULES.map((m) => m.name), state.module, (v) => { state.module = v; renderModules(); });
   const visibleModules = LEARNING_MODULES.filter((m) => state.module === 'all' || m.name === state.module);
 
-  // Mục lục neo bên trái
   const tocEl = $('#moduleToc');
   if (tocEl) {
     tocEl.innerHTML = visibleModules.map((m, i) => `
@@ -128,14 +133,14 @@ function renderModules() {
     count += lessons.length;
     if (!lessons.length) return '';
     return `
-      <div id="mod-sec-${i}" class="scroll-mt-28">
+      <div id="mod-sec-${i}" class="scroll-mt-20">
         <div class="flex items-center gap-3 mb-4 pb-2 border-b border-emerald-100 dark:border-line">
           <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white text-xs font-bold grid place-items-center shrink-0">0${i + 1}</span>
           <h3 class="font-serif text-xl sm:text-2xl font-bold text-emerald-800 dark:text-emerald-400">${m.name}</h3>
         </div>
         <div class="space-y-4">
           ${lessons.map((l, j) => `
-            <article id="lesson-${i}-${j}" class="note-card card-hover prose-note scroll-mt-28">
+            <article id="lesson-${i}-${j}" class="note-card card-hover prose-note scroll-mt-20">
               <h4 class="font-semibold text-lg mb-1.5 text-slate-900 dark:text-white">${hl(l.title)}</h4>
               <p class="text-slate-600 dark:text-slate-300 mb-3">${hl(l.summary)}</p>
               <ul class="list-disc pl-5 mb-3.5 space-y-1.5 text-sm sm:text-base">${l.keyPoints.map((k) => `<li>${hl(k)}</li>`).join('')}</ul>
@@ -147,11 +152,10 @@ function renderModules() {
   setEmpty(count);
 }
 
-/* ---------- Tab 2: Từ điển (Thanh chữ cái A-Z + Thẻ ngang thanh thoát) ---------- */
+/* ---------- Tab 2: Từ điển ---------- */
 function renderGlossary() {
   chips($('#glossaryFilter'), GLOSSARY_PILLARS, state.pillar, (v) => { state.pillar = v; renderGlossary(); });
 
-  // Tạo thanh chữ cái A-Z động từ danh sách thuật ngữ
   const letters = [...new Set(GLOSSARY_TERMS.map((t) => norm(t.term.trim())[0]?.toUpperCase()).filter(Boolean))].sort();
   const alphaEl = $('#glossaryAlpha');
   if (alphaEl) {
@@ -187,7 +191,7 @@ function renderGlossary() {
   setEmpty(list.length);
 }
 
-/* ---------- Tab 3: Chỉ số & Công thức (Fintech Metric Card) ---------- */
+/* ---------- Tab 3: Chỉ số & Công thức ---------- */
 function getRatioLevel(r) {
   if (r.level) return r.level;
   const advKeys = ['WACC', 'CFO/LNST', 'NIM', 'NPL', 'EV/EBITDA', 'FCFF', 'CAR', 'LLCR'];
@@ -279,7 +283,26 @@ function renderRatios() {
   setEmpty(list.length);
 }
 
-/* ---------- Tab 4: Mô hình Nến Nhật (Lưới 3 cột + Hình SVG lớn phía trên) ---------- */
+/* ---------- Tab 4: Mô hình Nến Nhật (Màu chuẩn sàn VN trên nền trắng trơn) ---------- */
+function getCandleColor(p, c) {
+  const isDoji = Math.abs(c.c - c.o) <= 2;
+  if (isDoji) return '#64748B'; // Doji trung tính xám đậm sắc nét
+
+  const isBull = c.c < c.o;
+  const eng = (p.english || '').toLowerCase();
+
+  // Nhận diện các nến đại diện cho biến động kịch biên độ (Trần tím / Sàn xanh da trời)
+  const isCeilingPattern = eng.includes('marubozu') || eng.includes('bullish kicker') || eng.includes('bullish belt hold');
+  const isFloorPattern = eng.includes('marubozu') || eng.includes('bearish kicker') || eng.includes('bearish belt hold');
+
+  if (!c.ghost) {
+    if (c.ceiling || (isBull && isCeilingPattern)) return '#9333EA'; // Màu tím (Giá trần)
+    if (c.floor || (!isBull && isFloorPattern)) return '#0284C7';   // Màu xanh da trời (Giá giảm sàn)
+  }
+
+  return isBull ? '#16A34A' : '#DC2626'; // Xanh lá nổi bật & Đỏ nổi bật
+}
+
 function buildCandleSVGMarkup(p, width = 200, height = 124) {
   if (p.image) {
     return `<img src="${p.image}" alt="${p.name}" class="w-full h-full object-contain rounded-lg">`;
@@ -295,15 +318,15 @@ function buildCandleSVGMarkup(p, width = 200, height = 124) {
   const n = all.length;
   const w = 148, h = 104;
   const step = w / (n + 1);
-  const bodyW = Math.min(14, Math.max(7, step * 0.52));
+  const bodyW = Math.min(14, Math.max(7.5, step * 0.54));
 
   let levelLine = '';
   if (p.level === 'support') {
     const maxL = Math.max(...p.candles.map((c) => c.l));
-    levelLine = `<line x1="8" y1="${Math.min(97, maxL + 2)}" x2="${w - 8}" y2="${Math.min(97, maxL + 2)}" stroke="#10B981" stroke-width="1.2" stroke-dasharray="3 2" opacity="0.75" />`;
+    levelLine = `<line x1="8" y1="${Math.min(97, maxL + 2)}" x2="${w - 8}" y2="${Math.min(97, maxL + 2)}" stroke="#16A34A" stroke-width="1.4" stroke-dasharray="3 2" opacity="0.85" />`;
   } else if (p.level === 'resistance') {
     const minH = Math.min(...p.candles.map((c) => c.h));
-    levelLine = `<line x1="8" y1="${Math.max(7, minH - 2)}" x2="${w - 8}" y2="${Math.max(7, minH - 2)}" stroke="#EF4444" stroke-width="1.2" stroke-dasharray="3 2" opacity="0.75" />`;
+    levelLine = `<line x1="8" y1="${Math.max(7, minH - 2)}" x2="${w - 8}" y2="${Math.max(7, minH - 2)}" stroke="#DC2626" stroke-width="1.4" stroke-dasharray="3 2" opacity="0.85" />`;
   }
 
   let highlightBox = '';
@@ -312,21 +335,19 @@ function buildCandleSVGMarkup(p, width = 200, height = 124) {
     const endX = step * (n + 0.55);
     const minY = Math.max(4, Math.min(...p.candles.map((c) => c.h)) - 5);
     const maxY = Math.min(100, Math.max(...p.candles.map((c) => c.l)) + 5);
-    highlightBox = `<rect x="${startX}" y="${minY}" width="${endX - startX}" height="${maxY - minY}" rx="4" fill="#10B981" fill-opacity="0.08" stroke="#10B981" stroke-opacity="0.3" stroke-width="1" />`;
+    highlightBox = `<rect x="${startX}" y="${minY}" width="${endX - startX}" height="${maxY - minY}" rx="4" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1" />`;
   }
 
   const shapes = all.map((c, idx) => {
     const cx = step * (idx + 1);
-    const isBull = c.c < c.o;
-    const isDoji = Math.abs(c.c - c.o) <= 2;
-    const color = isDoji ? '#94A3B8' : isBull ? '#10B981' : '#EF4444';
+    const color = getCandleColor(p, c);
     const top = Math.min(c.o, c.c);
-    const bodyH = Math.max(2.5, Math.abs(c.c - c.o));
-    const opacity = c.ghost ? '0.32' : '1';
+    const bodyH = Math.max(2.8, Math.abs(c.c - c.o));
+    const opacity = c.ghost ? '0.45' : '1';
 
     return `
       <g opacity="${opacity}">
-        <line x1="${cx}" y1="${c.h}" x2="${cx}" y2="${c.l}" stroke="${color}" stroke-width="1.8" stroke-linecap="round" />
+        <line x1="${cx}" y1="${c.h}" x2="${cx}" y2="${c.l}" stroke="${color}" stroke-width="2" stroke-linecap="round" />
         <rect x="${cx - bodyW / 2}" y="${top}" width="${bodyW}" height="${bodyH}" rx="1.5" fill="${color}" />
       </g>
     `;
@@ -359,7 +380,7 @@ function openCandleModal(idx) {
     </div>
     <h3 class="font-serif text-2xl font-bold">${p.name}</h3>
     <p class="text-sm italic text-slate-500 mb-4">${p.english}</p>
-    <div class="w-full h-52 rounded-xl border border-emerald-100 dark:border-line bg-paper dark:bg-night grid place-items-center mb-4 p-2">
+    <div class="w-full h-52 rounded-xl border border-slate-200 bg-white grid place-items-center mb-4 p-2">
       ${buildCandleSVGMarkup(p, 280, 190)}
     </div>
     <p class="text-sm mb-2"><strong>Tâm lý &amp; Nhận diện:</strong> ${p.psychology}</p>
@@ -392,7 +413,7 @@ function renderCandles() {
         <button type="button" onclick="openCandleModal(${p.rawIdx})" title="Bấm để phóng to hình minh họa"
           class="candle-banner-box mb-3.5 group cursor-zoom-in">
           ${buildCandleSVGMarkup(p, 210, 126)}
-          <span class="absolute bottom-2 right-2 text-[11px] px-2 py-0.5 rounded bg-white/90 dark:bg-card/90 text-slate-500 border border-emerald-100 dark:border-line opacity-80 group-hover:opacity-100">
+          <span class="absolute bottom-2 right-2 text-[11px] px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 opacity-85 group-hover:opacity-100">
             Phóng to ⤢
           </span>
         </button>
@@ -433,7 +454,6 @@ function render() {
   if (!state.q) {
     banner.classList.add('hidden');
     $('#heroBanner')?.classList.remove('hidden');
-    $('#tabs').classList.remove('hidden');
     $('#moduleTocWrap')?.classList.remove('lg:hidden');
     $('#moduleList')?.classList.add('lg:col-span-8');
     $('#moduleList')?.classList.remove('lg:col-span-12');
@@ -453,7 +473,6 @@ function render() {
 
   // Khi đang tìm kiếm: thu gọn Hero Banner & quét toàn bộ 4 mục
   $('#heroBanner')?.classList.add('hidden');
-  $('#tabs').classList.add('hidden');
   $('#moduleTocWrap')?.classList.add('lg:hidden');
   $('#moduleList')?.classList.remove('lg:col-span-8');
   $('#moduleList')?.classList.add('lg:col-span-12');
@@ -494,7 +513,7 @@ function render() {
   banner.innerHTML = `
     <div>
       <h2 class="font-serif text-xl font-semibold">Kết quả tìm kiếm toàn trang</h2>
-      <p class="text-sm text-slate-500 dark:text-slate-400">Tìm thấy <strong>${total}</strong> kết quả cho “${state.q}”.</p>
+      <p class="text-sm text-slate-500 dark:text-slate-400">Tìm thấy <strong>${total}</strong> kết quả cho “${state.q}” trên tất cả các mục.</p>
     </div>
     <button type="button" id="clearSearchBtn" class="btn-ghost text-sm">✕ Xóa tìm kiếm</button>
   `;
@@ -506,9 +525,8 @@ function render() {
 
 function switchTab(tab) {
   state.tab = tab;
-  document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('.stat-tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
   document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('hidden', p.id !== 'tab-' + tab));
-  if (tab === 'modules') $('#tabs').scrollLeft = 0;
   render();
 }
 
@@ -524,7 +542,6 @@ function initTheme() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  document.querySelectorAll('.tab-btn').forEach((b) => (b.onclick = () => switchTab(b.dataset.tab)));
   $('#headerSearch')?.addEventListener('input', (e) => syncSearchInput(e.target.value));
   $('#heroSearch')?.addEventListener('input', (e) => syncSearchInput(e.target.value));
   $('#brandLogo')?.addEventListener('click', (e) => {
@@ -534,7 +551,6 @@ document.addEventListener('DOMContentLoaded', () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
-  // Phím tắt '/' để nhảy nhanh vào ô tìm kiếm
   document.addEventListener('keydown', (e) => {
     if (e.key === '/' && document.activeElement.tagName !== 'INPUT') {
       e.preventDefault();
