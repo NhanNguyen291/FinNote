@@ -28,6 +28,16 @@ const chips = (el, items, current, onPick) => {
 const setEmpty = (n) => $('#emptyState').classList.toggle('hidden', n > 0);
 
 /* ---------- Hero Banner: 4 Ô chuyển mục chính & Spotlight ---------- */
+function scrollToMainSmooth() {
+  requestAnimationFrame(() => {
+    const mainEl = $('#mainContent');
+    if (!mainEl) return;
+    // Trừ sẵn 112px (chiều cao của Header + thanh 4 mục khi mở) để không bị lệch nhịp
+    const targetY = mainEl.getBoundingClientRect().top + window.scrollY - 112;
+    window.scrollTo({ top: Math.max(0, targetY), behavior: 'smooth' });
+  });
+}
+
 function initHero() {
   const totalLessons = LEARNING_MODULES.reduce((sum, m) => sum + m.lessons.length, 0);
   const stats = [
@@ -99,7 +109,7 @@ function initHero() {
   document.querySelectorAll('.stat-tab').forEach((btn) => {
     btn.onclick = () => {
       switchTab(btn.dataset.tab);
-      $('#mainContent')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      scrollToMainSmooth();
     };
   });
   document.querySelectorAll('[data-jump]').forEach((btn) => {
@@ -561,10 +571,10 @@ function initStickyTabs() {
     stickyNav.classList.toggle('hidden', !passedQuickStats);
   };
 
-  stickyNav.querySelectorAll('.tab-btn').forEach((b) => {
+stickyNav.querySelectorAll('.tab-btn').forEach((b) => {
     b.onclick = () => {
       switchTab(b.dataset.tab);
-      $('#mainContent')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      scrollToMainSmooth();
     };
   });
 
