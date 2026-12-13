@@ -292,23 +292,16 @@ function renderRatios() {
 /* ---------- Tab 4: Mô hình Nến Nhật (Màu chuẩn sàn VN trên nền trắng trơn) ---------- */
 function getCandleColor(p, c) {
   const eng = (p.english || '').toLowerCase();
-  const isCeilingPattern = eng.includes('marubozu') || eng.includes('bullish kicker') || eng.includes('bullish belt hold');
-  const isFloorPattern = eng.includes('marubozu') || eng.includes('bearish kicker') || eng.includes('bearish belt hold');
 
-  // Nến Doji / thân siêu mỏng (Mở cửa ≈ Đóng cửa): lấy màu theo tín hiệu của mô hình
+  // Nến Doji (Mở cửa ≈ Đóng cửa): tô xanh hoặc đỏ theo tín hiệu của mô hình
   if (Math.abs(c.c - c.o) <= 1.5) {
     if (p.signal === 'bullish' || eng.includes('dragonfly')) return '#16A34A'; // Xanh lá (Tăng)
     if (p.signal === 'bearish' || eng.includes('gravestone')) return '#DC2626'; // Đỏ (Giảm)
-    return '#D97706'; // Vàng tham chiếu (Lưỡng lự / Doji cân bằng)
+    return '#D97706'; // Vàng (Doji lưỡng lự)
   }
 
-  const isBull = c.c < c.o;
-  if (!c.ghost) {
-    if (c.ceiling || (isBull && isCeilingPattern)) return '#9333EA'; // Tím (Giá trần)
-    if (c.floor || (!isBull && isFloorPattern)) return '#0284C7';   // Xanh da trời (Giá sàn)
-  }
-
-  return isBull ? '#16A34A' : '#DC2626'; // Xanh lá (Tăng) & Đỏ (Giảm)
+  // Nến tăng màu xanh lá, nến giảm màu đỏ
+  return c.c < c.o ? '#16A34A' : '#DC2626';
 }
 
 function buildCandleSVGMarkup(p, width = 200, height = 124) {
