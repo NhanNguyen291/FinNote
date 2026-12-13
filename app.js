@@ -260,23 +260,19 @@ function renderRatios() {
     return `
       <article onclick="openRatioModal(${r.rawIdx})" role="button" tabindex="0"
         onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openRatioModal(${r.rawIdx})}"
-        class="note-card card-hover cursor-pointer flex flex-col justify-between group">
+        class="note-card card-hover cursor-pointer flex flex-col justify-between">
         <div>
-          <div class="flex items-start justify-between gap-2 mb-2.5">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span class="badge">${r.group}</span>
-              <span class="badge ${level === 'Nâng cao' ? 'badge-level-adv' : ''}">${level}</span>
-            </div>
-            <span class="w-7 h-7 rounded-lg border border-emerald-100 dark:border-line grid place-items-center text-xs text-slate-500 group-hover:bg-emerald-600 group-hover:text-white group-hover:border-emerald-600 transition-colors" title="Xem chi tiết">↗</span>
+          <div class="flex flex-wrap items-center gap-1.5 mb-2.5">
+            <span class="badge">${r.group}</span>
+            <span class="badge ${level === 'Nâng cao' ? 'badge-level-adv' : ''}">${level}</span>
           </div>
           <h3 class="font-serif font-bold text-xl mb-1">${hl(r.name)}</h3>
           ${r.fullName ? `<p class="text-xs italic text-slate-500 mb-3 line-clamp-1">${hl(r.fullName)}</p>` : ''}
           <div class="formula-dark mb-3">${hl(r.formula)}</div>
           <p class="text-sm sm:text-base text-slate-700 dark:text-slate-300 mb-3">${hl(r.meaning)}</p>
         </div>
-        <p class="text-xs font-semibold text-emerald-700 dark:text-emerald-400 pt-2 border-t border-emerald-100/70 dark:border-line flex items-center justify-between">
-          <span>Xem phân tích &amp; ví dụ thực tế</span>
-          <span>→</span>
+        <p class="text-xs font-semibold text-emerald-700 dark:text-emerald-400 pt-2 border-t border-emerald-100/70 dark:border-line">
+          Xem phân tích &amp; ví dụ thực tế
         </p>
       </article>`;
   }).join('');
@@ -285,22 +281,24 @@ function renderRatios() {
 
 /* ---------- Tab 4: Mô hình Nến Nhật (Màu chuẩn sàn VN trên nền trắng trơn) ---------- */
 function getCandleColor(p, c) {
-  const isDoji = Math.abs(c.c - c.o) <= 2;
-  if (isDoji) return '#64748B'; // Doji trung tính xám đậm sắc nét
-
-  const isBull = c.c < c.o;
   const eng = (p.english || '').toLowerCase();
-
-  // Nhận diện các nến đại diện cho biến động kịch biên độ (Trần tím / Sàn xanh da trời)
   const isCeilingPattern = eng.includes('marubozu') || eng.includes('bullish kicker') || eng.includes('bullish belt hold');
   const isFloorPattern = eng.includes('marubozu') || eng.includes('bearish kicker') || eng.includes('bearish belt hold');
 
-  if (!c.ghost) {
-    if (c.ceiling || (isBull && isCeilingPattern)) return '#9333EA'; // Màu tím (Giá trần)
-    if (c.floor || (!isBull && isFloorPattern)) return '#0284C7';   // Màu xanh da trời (Giá giảm sàn)
+  // Nến Doji / thân siêu mỏng (Mở cửa ≈ Đóng cửa): lấy màu theo tín hiệu của mô hình
+  if (Math.abs(c.c - c.o) <= 1.5) {
+    if (p.signal === 'bullish' || eng.includes('dragonfly')) return '#16A34A'; // Xanh lá (Tăng)
+    if (p.signal === 'bearish' || eng.includes('gravestone')) return '#DC2626'; // Đỏ (Giảm)
+    return '#D97706'; // Vàng tham chiếu (Lưỡng lự / Doji cân bằng)
   }
 
-  return isBull ? '#16A34A' : '#DC2626'; // Xanh lá nổi bật & Đỏ nổi bật
+  const isBull = c.c < c.o;
+  if (!c.ghost) {
+    if (c.ceiling || (isBull && isCeilingPattern)) return '#9333EA'; // Tím (Giá trần)
+    if (c.floor || (!isBull && isFloorPattern)) return '#0284C7';   // Xanh da trời (Giá sàn)
+  }
+
+  return isBull ? '#16A34A' : '#DC2626'; // Xanh lá (Tăng) & Đỏ (Giảm)
 }
 
 function buildCandleSVGMarkup(p, width = 200, height = 124) {
