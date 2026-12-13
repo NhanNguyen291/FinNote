@@ -541,6 +541,39 @@ function initTheme() {
   sync();
 }
 
+function switchTab(tab) {
+  state.tab = tab;
+  document.querySelectorAll('.stat-tab, .tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('hidden', p.id !== 'tab-' + tab));
+  render();
+}
+
+function initStickyTabs() {
+  const stickyNav = $('#stickyTabs');
+  const quickStats = $('#quickStats');
+  if (!stickyNav || !quickStats) return;
+
+  const updateVisibility = () => {
+    if (state.q) {
+      stickyNav.classList.add('hidden');
+      return;
+    }
+    // Khi đáy của 4 ô ở trên trôi qua thanh header (60px), hiện thanh 4 mục trên cùng
+    const passedQuickStats = quickStats.getBoundingClientRect().bottom <= 60;
+    stickyNav.classList.toggle('hidden', !passedQuickStats);
+  };
+
+  stickyNav.querySelectorAll('.tab-btn').forEach((b) => {
+    b.onclick = () => {
+      switchTab(b.dataset.tab);
+      $('#mainContent')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+  });
+
+  window.addEventListener('scroll', updateVisibility, { passive: true });
+  updateVisibility();
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   $('#headerSearch')?.addEventListener('input', (e) => syncSearchInput(e.target.value));
   $('#heroSearch')?.addEventListener('input', (e) => syncSearchInput(e.target.value));
@@ -561,5 +594,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   initTheme();
   initHero();
+  initStickyTabs();
   switchTab('modules');
 });

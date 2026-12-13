@@ -33,6 +33,20 @@ body {
   box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.5);
 }
 
+/* ===== Thanh 4 mục hiện khi lướt xuống ===== */
+.tab-btn {
+  padding: .65rem 1rem;
+  white-space: nowrap;
+  font-size: .9rem;
+  font-weight: 500;
+  color: #64748b;
+  border-bottom: 3px solid transparent;
+  transition: color .2s, border-color .2s;
+}
+.tab-btn:hover { color: #059669; }
+.tab-btn.active { color: #047857; border-bottom-color: #059669; font-weight: 600; }
+.dark .tab-btn.active { color: #10B981; border-bottom-color: #10B981; }
+
 /* ===== Chip lọc, chữ cái A-Z, huy hiệu, nút ===== */
 .chip {
   padding: .35rem .85rem;

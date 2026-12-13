@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FinNote — Sổ tay Kiến thức Tài chính & Chứng khoán</title>
+<title>FinNote</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:wght@500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -18,20 +18,26 @@
 </head>
 <body class="bg-paper text-ink dark:bg-night dark:text-slate-200 font-sans transition-colors duration-300 flex flex-col min-h-screen">
 
-<!-- HEADER GỌN NHẸ (ĐÃ BỎ THANH TAB TRÙNG LẶP) -->
+<!-- HEADER GỌN NHẸ -->
 <header class="sticky top-0 z-30 bg-paper/90 dark:bg-night/90 backdrop-blur border-b border-emerald-100 dark:border-line">
   <div class="max-w-6xl mx-auto px-4 py-3 flex items-center gap-3">
     <a href="#" id="brandLogo" class="flex items-center mr-auto">
       <span class="font-serif text-xl font-bold tracking-tight text-emerald-700 dark:text-emerald-400">FinNote</span>
     </a>
     <div class="relative w-48 sm:w-64">
-      <input id="headerSearch" type="search" placeholder="Tìm nhanh… (phím /)"
+      <input id="headerSearch" type="search" placeholder="Tìm kiếm"
         class="w-full pl-3 pr-8 py-1.5 text-sm rounded-lg bg-white dark:bg-card border border-emerald-100 dark:border-line focus:outline-none focus:ring-2 focus:ring-emerald-500">
       <kbd class="hidden sm:inline-block absolute right-2 top-1/2 -translate-y-1/2 text-[11px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-night text-slate-400 border border-slate-200 dark:border-line">/</kbd>
     </div>
     <button id="themeToggle" aria-label="Đổi giao diện sáng/tối"
       class="w-9 h-9 rounded-lg border border-emerald-100 dark:border-line bg-white/80 dark:bg-card hover:bg-emerald-50 dark:hover:bg-emerald-950/40 shrink-0">🌙</button>
   </div>
+  <nav id="stickyTabs" class="hidden max-w-6xl mx-auto px-4 flex gap-1 overflow-x-auto border-t border-emerald-100/70 dark:border-line">
+    <button type="button" data-tab="modules" class="tab-btn">1. Kiến thức</button>
+    <button type="button" data-tab="glossary" class="tab-btn">2. Từ điển thuật ngữ</button>
+    <button type="button" data-tab="ratios" class="tab-btn">3. Chỉ số &amp; Công thức</button>
+    <button type="button" data-tab="candles" class="tab-btn">4. Mô hình Nến Nhật</button>
+  </nav>
 </header>
 
 <!-- HERO BANNER & 4 Ô CHUYỂN MỤC CHÍNH -->
@@ -163,22 +169,14 @@
 
 <!-- FOOTER CHUYÊN NGHIỆP -->
 <footer class="border-t border-emerald-100 dark:border-line bg-white/80 dark:bg-card/80 backdrop-blur mt-12">
-  <div class="max-w-6xl mx-auto px-4 py-8">
-    <div class="flex flex-col md:flex-row justify-between gap-6 pb-6 border-b border-emerald-100/80 dark:border-line">
-      <div class="max-w-md">
-        <span class="font-serif text-lg font-bold text-emerald-700 dark:text-emerald-400">FinNote</span>
-        <p class="text-sm text-slate-600 dark:text-slate-400 mt-1.5">
-          Sổ tay tổng hợp kiến thức nền tảng về thị trường chứng khoán Việt Nam, kinh tế vĩ mô, phân tích chỉ số tài chính và mô hình nến Nhật.
-        </p>
-      </div>
-      <div class="flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium text-slate-600 dark:text-slate-300 items-center">
-        <button type="button" data-jump="modules" class="hover:text-emerald-600">1. Kiến thức</button>
-        <button type="button" data-jump="glossary" class="hover:text-emerald-600">2. Từ điển thuật ngữ</button>
-        <button type="button" data-jump="ratios" class="hover:text-emerald-600">3. Chỉ số &amp; Công thức</button>
-        <button type="button" data-jump="candles" class="hover:text-emerald-600">4. Mô hình Nến Nhật</button>
-      </div>
+  <div class="max-w-6xl mx-auto px-4 py-7">
+    <div class="pb-5 border-b border-emerald-100/80 dark:border-line">
+      <span class="font-serif text-lg font-bold text-emerald-700 dark:text-emerald-400">FinNote</span>
+      <p class="text-sm text-slate-600 dark:text-slate-400 mt-1 max-w-2xl">
+        Sổ tay tổng hợp kiến thức nền tảng về thị trường chứng khoán Việt Nam, kinh tế vĩ mô, phân tích chỉ số tài chính và mô hình nến Nhật.
+      </p>
     </div>
-    <div class="pt-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+    <div class="pt-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
       <p><strong>Miễn trừ trách nhiệm:</strong> Nội dung chỉ mang tính chất tham khảo, phục vụ mục đích học tập và nghiên cứu.</p>
       <p>© 2026 FinNote</p>
     </div>
