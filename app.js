@@ -61,15 +61,82 @@ function renderGlossary() {
 }
 
 /* ---------- Tab 3: Chỉ số ---------- */
+function openRatioModal(idx) {
+  const r = FINANCIAL_RATIOS[idx];
+  if (!r) return;
+  let modal = $('#ratioModal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'ratioModal';
+    modal.className = 'fixed inset-0 z-50 bg-black/65 backdrop-blur-sm hidden items-center justify-center p-4';
+    modal.innerHTML = `
+      <div class="note-card max-w-2xl w-full relative shadow-2xl max-h-[90vh] overflow-y-auto">
+        <button id="closeRatioModal" aria-label="Đóng"
+          class="absolute top-3 right-3 w-8 h-8 rounded-lg border border-emerald-100 dark:border-line hover:bg-emerald-50 dark:hover:bg-emerald-950/40">✕</button>
+        <div id="ratioModalBody"></div>
+      </div>`;
+    document.body.appendChild(modal);
+    modal.onclick = (e) => { if (e.target === modal || e.target.id === 'closeRatioModal') modal.classList.add('hidden'); };
+  }
+
+  $('#ratioModalBody').innerHTML = `
+    <span class="badge mb-2">${r.group}</span>
+    <h3 class="font-serif text-2xl font-semibold pr-8">${r.name}</h3>
+    <p class="text-sm italic text-slate-500 mb-3">${r.fullName || ''}</p>
+
+    <div class="formula mb-4 text-sm font-semibold text-emerald-800 dark:text-emerald-300">
+      Công thức: ${r.formula}
+    </div>
+
+    <div class="space-y-3 text-sm leading-relaxed">
+      <div>
+        <p class="font-semibold text-emerald-700 dark:text-emerald-400 mb-0.5">Bản chất & Ý nghĩa phân tích:</p>
+        <p>${r.detail || r.meaning}</p>
+      </div>
+
+      ${r.benchmark ? `
+      <div>
+        <p class="font-semibold text-emerald-700 dark:text-emerald-400 mb-0.5">Ngưỡng tham chiếu trên thực tế:</p>
+        <p>${r.benchmark}</p>
+      </div>` : ''}
+
+      ${r.example ? `
+      <div class="practical">
+        <p class="font-semibold mb-0.5">Ví dụ minh họa:</p>
+        <p>${r.example}</p>
+      </div>` : ''}
+
+      <div class="p-3 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 text-amber-800 dark:text-amber-300">
+        <strong>Bẫy thường gặp:</strong> ${r.warning}
+      </div>
+    </div>
+  `;
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+}
+
 function renderRatios() {
   chips($('#ratioFilter'), RATIO_GROUPS, state.group, (v) => { state.group = v; renderRatios(); });
-  const list = FINANCIAL_RATIOS.filter((r) => (state.group === 'all' || r.group === state.group) && match(r.name, r.formula, r.meaning, r.warning));
+  const list = FINANCIAL_RATIOS
+    .map((r, rawIdx) => ({ ...r, rawIdx }))
+    .filter((r) => (state.group === 'all' || r.group === state.group) && match(r.name, r.fullName || '', r.formula, r.meaning, r.detail || '', r.warning));
+
   $('#ratioList').innerHTML = list.map((r) => `
-    <article class="note-card">
-      <div class="flex justify-between items-center mb-2"><h3 class="font-semibold text-lg">${hl(r.name)}</h3><span class="badge">${r.group}</span></div>
-      <p class="formula mb-3">${hl(r.formula)}</p>
-      <p class="mb-3">${hl(r.meaning)}</p>
-      <p class="text-sm text-amber-700 dark:text-amber-400"><strong>Bẫy thường gặp:</strong> ${hl(r.warning)}</p>
+    <article onclick="openRatioModal(${r.rawIdx})" role="button" tabindex="0"
+      onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openRatioModal(${r.rawIdx})}"
+      class="note-card cursor-pointer hover:border-emerald-500 transition-colors flex flex-col justify-between">
+      <div>
+        <div class="flex justify-between items-center mb-2">
+          <h3 class="font-semibold text-lg">${hl(r.name)}</h3>
+          <span class="badge">${r.group}</span>
+        </div>
+        <p class="formula mb-3">${hl(r.formula)}</p>
+        <p class="mb-3">${hl(r.meaning)}</p>
+      </div>
+      <div>
+        <p class="text-sm text-amber-700 dark:text-amber-400 mb-2"><strong>Bẫy thường gặp:</strong> ${hl(r.warning)}</p>
+        <p class="text-xs font-medium text-emerald-700 dark:text-emerald-400 text-right">Bấm để xem chi tiết & ví dụ →</p>
+      </div>
     </article>`).join('');
   setEmpty(list.length);
 }

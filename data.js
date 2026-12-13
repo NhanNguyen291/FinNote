@@ -96,21 +96,122 @@ const GLOSSARY_TERMS = [
   { pillar: 'Giao dịch & Định giá', term: 'Free-float', english: 'Free float', definition: 'Tỷ lệ cổ phiếu tự do chuyển nhượng, không bị cổ đông chiến lược nắm giữ.', marketImpact: 'Free-float thấp làm giảm trọng số trong các rổ chỉ số ETF.' }
 ];
 
-/* ---------- 3. CHỈ SỐ & CÔNG THỨC ----------
-   Mỗi chỉ số: { name, group, formula, meaning, warning } */
+/* ---------- 3. CHỈ SỐ & CÔNG THỨC (CÓ NỘI DUNG CHI TIẾT) ----------
+   Các trường hiển thị ngoài thẻ: name, group, formula, meaning, warning
+   Các trường hiển thị khi bấm vào xem chi tiết: fullName, detail, benchmark, example */
 const RATIO_GROUPS = ['Định giá', 'Sinh lời', 'An toàn vốn', 'Ngân hàng'];
 
 const FINANCIAL_RATIOS = [
-  { name: 'P/E', group: 'Định giá', formula: 'Giá cổ phiếu / EPS', meaning: 'Số năm lợi nhuận cần để “hoàn vốn” với giá hiện tại.', warning: 'EPS có lợi nhuận bất thường làm P/E thấp giả tạo.' },
-  { name: 'P/B', group: 'Định giá', formula: 'Giá cổ phiếu / Giá trị sổ sách mỗi cổ phiếu', meaning: 'Thị trường trả giá bao nhiêu cho mỗi đồng vốn chủ sở hữu.', warning: 'Tài sản có thể ghi sổ cao hơn giá trị thực (BĐS, nợ xấu ẩn).' },
-  { name: 'ROE', group: 'Sinh lời', formula: 'LNST / Vốn chủ sở hữu bình quân', meaning: 'Hiệu quả sinh lời trên vốn của cổ đông.', warning: 'ROE cao nhờ đòn bẩy nợ lớn thì rủi ro cao.' },
-  { name: 'ROA', group: 'Sinh lời', formula: 'LNST / Tổng tài sản bình quân', meaning: 'Hiệu quả sử dụng toàn bộ tài sản.', warning: 'Không so sánh ROA giữa ngân hàng và doanh nghiệp sản xuất.' },
-  { name: 'Biên lợi nhuận gộp', group: 'Sinh lời', formula: 'Lợi nhuận gộp / Doanh thu thuần', meaning: 'Khả năng định giá bán và kiểm soát giá vốn.', warning: 'Biên gộp tăng đột biến một quý có thể do hoàn nhập dự phòng.' },
-  { name: 'D/E', group: 'An toàn vốn', formula: 'Tổng nợ vay / Vốn chủ sở hữu', meaning: 'Mức độ sử dụng đòn bẩy tài chính.', warning: 'Bỏ sót nợ ngoài bảng hoặc trái phiếu sắp đáo hạn.' },
-  { name: 'CFO/LNST', group: 'An toàn vốn', formula: 'Lưu chuyển tiền thuần từ HĐKD / LNST', meaning: 'Lợi nhuận có chuyển thành tiền thật hay không; tốt khi > 1.', warning: 'CFO âm nhiều kỳ liên tiếp dù có lãi là dấu hiệu nguy hiểm.' },
-  { name: 'WACC', group: 'Định giá', formula: 'E/V × Re + D/V × Rd × (1 − t)', meaning: 'Chi phí vốn bình quân, dùng làm tỷ lệ chiết khấu trong DCF.', warning: 'Thay đổi nhỏ trong WACC làm kết quả định giá DCF lệch rất lớn.' },
-  { name: 'NIM', group: 'Ngân hàng', formula: 'Thu nhập lãi thuần / Tài sản sinh lãi bình quân', meaning: 'Biên lãi ròng — động cơ lợi nhuận cốt lõi của ngân hàng.', warning: 'NIM cao có thể đến từ cho vay rủi ro cao.' },
-  { name: 'Tỷ lệ nợ xấu NPL', group: 'Ngân hàng', formula: 'Nợ nhóm 3–5 / Tổng dư nợ cho vay', meaning: 'Chất lượng tài sản của ngân hàng.', warning: 'Nợ tái cơ cấu và nợ nhóm 2 có thể che giấu nợ xấu thực tế.' }
+  {
+    name: 'P/E',
+    fullName: 'Price to Earnings Ratio — Hệ số giá trên lợi nhuận mỗi cổ phiếu',
+    group: 'Định giá',
+    formula: 'Giá cổ phiếu / EPS',
+    meaning: 'Số năm lợi nhuận cần để “hoàn vốn” với giá hiện tại.',
+    warning: 'EPS có lợi nhuận bất thường làm P/E thấp giả tạo.',
+    detail: 'P/E đo lường mức giá mà nhà đầu tư sẵn sàng trả cho 1 đồng lợi nhuận tạo ra từ cổ phiếu. P/E thấp có thể cho thấy cổ phiếu đang rẻ, nhưng cũng có thể do thị trường dự báo lợi nhuận doanh nghiệp sắp suy giảm.',
+    benchmark: 'Trên sàn Việt Nam, P/E thị trường chung thường dao động vùng 12x – 16x. Ngành tăng trưởng cao (công nghệ, bán lẻ) có thể chấp nhận P/E 18x – 25x; ngành chu kỳ (thép, dầu khí) thường mua khi P/E cao (lợi nhuận đáy) và bán khi P/E thấp (lợi nhuận đỉnh).',
+    example: 'Cổ phiếu A có thị giá 30.000đ, EPS 4 quý gần nhất là 3.000đ → P/E = 30.000 / 3.000 = 10 lần. Nếu trung bình ngành là 15 lần, cổ phiếu này đang được định giá chiết khấu 33% so với ngành.'
+  },
+  {
+    name: 'P/B',
+    fullName: 'Price to Book Ratio — Hệ số giá trên giá trị sổ sách',
+    group: 'Định giá',
+    formula: 'Giá cổ phiếu / Giá trị sổ sách mỗi cổ phiếu (BVPS)',
+    meaning: 'Thị trường trả giá bao nhiêu cho mỗi đồng vốn chủ sở hữu.',
+    warning: 'Tài sản có thể ghi sổ cao hơn giá trị thực (BĐS, nợ xấu ẩn).',
+    detail: 'Giá trị sổ sách (Book Value) là phần tài sản ròng còn lại của cổ đông sau khi lấy Tổng tài sản trừ đi Tổng nợ phải trả. P/B đặc biệt hữu ích khi định giá các doanh nghiệp có tài sản thanh khoản cao hoặc lợi nhuận biến động mạnh.',
+    benchmark: 'P/B < 1 cho thấy thị giá đang thấp hơn giá trị sổ sách (cần kiểm tra xem doanh nghiệp có đang thua lỗ kéo dài hay không). Các doanh nghiệp đầu ngành có ROE > 20% thường giao dịch ở mức P/B từ 2.5x – 4.0x.',
+    example: 'Doanh nghiệp có Vốn chủ sở hữu 2.000 tỷ, lưu hành 100 triệu cổ phiếu → BVPS = 20.000đ/CP. Nếu thị giá là 24.000đ thì P/B = 1.2 lần.'
+  },
+  {
+    name: 'ROE',
+    fullName: 'Return on Equity — Tỷ suất sinh lời trên vốn chủ sở hữu',
+    group: 'Sinh lời',
+    formula: 'LNST / Vốn chủ sở hữu bình quân',
+    meaning: 'Hiệu quả sinh lời trên vốn của cổ đông.',
+    warning: 'ROE cao nhờ đòn bẩy nợ lớn thì rủi ro cao.',
+    detail: 'Theo mô hình phân tích DuPont, ROE = Biên lợi nhuận ròng × Vòng quay tổng tài sản × Đòn bẩy tài chính. Đây là chỉ số quan trọng nhất phản ánh năng lực tạo ra lãi kép cho cổ đông của ban lãnh đạo.',
+    benchmark: 'Doanh nghiệp chất lượng cao thường duy trì ROE ổn định trên 15% – 20%/năm liên tục trong 3–5 năm. Nếu ROE thấp hơn lãi suất tiết kiệm ngân hàng (5–6%), doanh nghiệp đang sử dụng vốn kém hiệu quả.',
+    example: 'Vốn chủ sở hữu đầu năm 1.000 tỷ, cuối năm 1.200 tỷ (bình quân 1.100 tỷ), LNST cả năm đạt 220 tỷ → ROE = 220 / 1.100 = 20%.'
+  },
+  {
+    name: 'ROA',
+    fullName: 'Return on Assets — Tỷ suất sinh lời trên tổng tài sản',
+    group: 'Sinh lời',
+    formula: 'LNST / Tổng tài sản bình quân',
+    meaning: 'Hiệu quả sử dụng toàn bộ tài sản (bao gồm cả vốn chủ và nợ vay).',
+    warning: 'Không so sánh ROA giữa ngân hàng và doanh nghiệp sản xuất.',
+    detail: 'ROA cho biết cứ 100 đồng tài sản đưa vào vận hành thì tạo ra bao nhiêu đồng lợi nhuận ròng. Chỉ số này giúp loại bỏ sự “thổi phồng” hiệu quả do vay nợ nhiều gây ra ở chỉ số ROE.',
+    benchmark: 'Doanh nghiệp sản xuất/tiêu dùng tốt thường có ROA > 8% – 10%. Riêng ngành ngân hàng do đặc thù đòn bẩy tài sản rất lớn nên ROA chỉ dao động quanh mức 1.2% – 2.2% là đã rất xuất sắc.',
+    example: 'Tổng tài sản bình quân 5.000 tỷ, LNST đạt 450 tỷ → ROA = 9%. Nếu ROE cùng kỳ là 18%, suy ra doanh nghiệp đang dùng đòn bẩy Tổng tài sản gấp 2 lần Vốn chủ sở hữu.'
+  },
+  {
+    name: 'Biên lợi nhuận gộp',
+    fullName: 'Gross Profit Margin — Tỷ suất lợi nhuận gộp',
+    group: 'Sinh lời',
+    formula: '(Doanh thu thuần − Giá vốn hàng bán) / Doanh thu thuần',
+    meaning: 'Khả năng định giá bán, lợi thế cạnh tranh và kiểm soát chi phí sản xuất.',
+    warning: 'Biên gộp tăng đột biến một quý có thể do hoàn nhập dự phòng.',
+    detail: 'Biên lợi nhuận gộp phản ánh trực tiếp sức mạnh thương hiệu và vị thế của doanh nghiệp trong chuỗi giá trị. Doanh nghiệp có lợi thế độc quyền hoặc sản phẩm khác biệt sẽ duy trì được biên gộp cao và ít bị bào mòn khi giá nguyên liệu biến động.',
+    benchmark: 'Tùy thuộc đặc thù ngành: Phần mềm/Dược phẩm thường đạt 40% – 65%; Hàng tiêu dùng nhanh 25% – 35%; Bán lẻ/Thép/Xây dựng thường mỏng hơn, khoảng 8% – 18%.',
+    example: 'Doanh thu thuần 1.000 tỷ, giá vốn hàng bán 720 tỷ → Lợi nhuận gộp = 280 tỷ → Biên lợi nhuận gộp = 28%.'
+  },
+  {
+    name: 'D/E',
+    fullName: 'Debt to Equity Ratio — Hệ số nợ vay trên vốn chủ sở hữu',
+    group: 'An toàn vốn',
+    formula: 'Tổng nợ vay (ngắn hạn + dài hạn) / Vốn chủ sở hữu',
+    meaning: 'Mức độ sử dụng đòn bẩy tài chính và áp lực trả lãi vay.',
+    warning: 'Bỏ sót nợ ngoài bảng hoặc trái phiếu sắp đáo hạn.',
+    detail: 'D/E cho thấy sự cân đối giữa nguồn vốn đi vay (có trả lãi) và vốn tự có của cổ đông. Trong giai đoạn lãi suất tăng cao, các doanh nghiệp có D/E lớn sẽ bị chi phí tài chính bào mòn đáng kể lợi nhuận.',
+    benchmark: 'Ngành sản xuất, tiêu dùng an toàn khi D/E < 1.0 lần. Ngành bất động sản, xây dựng hạ tầng thường chấp nhận D/E từ 1.0 – 2.0 lần nhưng cần đối chiếu thêm lượng tiền mặt sẵn có.',
+    example: 'Doanh nghiệp có nợ vay ngắn hạn 400 tỷ, nợ vay dài hạn 600 tỷ, Vốn chủ sở hữu 1.250 tỷ → D/E = (400 + 600) / 1.250 = 0.8 lần.'
+  },
+  {
+    name: 'CFO/LNST',
+    fullName: 'Operating Cash Flow to Net Income — Tỷ lệ dòng tiền kinh doanh trên lợi nhuận',
+    group: 'An toàn vốn',
+    formula: 'Lưu chuyển tiền thuần từ HĐKD / Lợi nhuận sau thuế',
+    meaning: 'Đo lường chất lượng lợi nhuận: lãi trên sổ sách có thu được tiền thật hay không.',
+    warning: 'CFO âm nhiều kỳ liên tiếp dù báo lãi lớn là dấu hiệu cảnh báo rủi ro.',
+    detail: 'Lợi nhuận kế toán có thể bị làm đẹp thông qua việc bán chịu (tăng khoản phải thu) hoặc định giá lại tài sản. Chỉ số CFO/LNST kiểm chứng xem dòng tiền mặt thực tế có chảy về két của doanh nghiệp tương xứng với lợi nhuận báo cáo hay không.',
+    benchmark: 'Doanh nghiệp khỏe mạnh thường có tỷ lệ CFO/LNST ≥ 0.8 – 1.0 lần (tính trung bình 3 năm để loại bỏ yếu tố mùa vụ vốn lưu động).',
+    example: 'LNST cả năm là 500 tỷ, Lưu chuyển tiền thuần từ HĐKD đạt 620 tỷ → CFO/LNST = 1.24 lần, cho thấy chất lượng lợi nhuận rất thực chất.'
+  },
+  {
+    name: 'WACC',
+    fullName: 'Weighted Average Cost of Capital — Chi phí sử dụng vốn bình quân gia quyền',
+    group: 'Định giá',
+    formula: '(E/V × Re) + [D/V × Rd × (1 − t)]',
+    meaning: 'Tỷ suất sinh lời tối thiểu doanh nghiệp phải đạt được, dùng làm lãi suất chiết khấu trong DCF.',
+    warning: 'Thay đổi nhỏ 0.5% – 1% trong WACC làm kết quả định giá DCF lệch rất lớn.',
+    detail: 'Trong đó: E là giá trị vốn chủ, D là tổng nợ vay, V = E + D; Re là chi phí vốn cổ phần (tính theo mô hình CAPM); Rd là lãi suất vay bình quân và t là thuế suất thuế TNDN (20%).',
+    benchmark: 'Tại thị trường Việt Nam, WACC của các doanh nghiệp niêm yết thường nằm trong khoảng 9.5% – 13.5% tùy mức độ rủi ro ngành và tỷ lệ vay nợ.',
+    example: 'Cơ cấu vốn 60% vốn chủ (Re = 13%) và 40% nợ vay (Rd = 8%, thuế 20%) → WACC = 0.6×13% + 0.4×8%×(1 − 0.2) = 10.36%.'
+  },
+  {
+    name: 'NIM',
+    fullName: 'Net Interest Margin — Biên lãi ròng ngân hàng',
+    group: 'Ngân hàng',
+    formula: 'Thu nhập lãi thuần / Tài sản sinh lãi bình quân',
+    meaning: 'Chênh lệch giữa lãi suất đầu ra (cho vay, đầu tư trái phiếu) và chi phí huy động đầu vào.',
+    warning: 'NIM cao bất thường có thể đến từ việc đẩy mạnh cho vay tín chấp rủi ro cao.',
+    detail: 'NIM là động cơ tạo lợi nhuận cốt lõi của hoạt động ngân hàng truyền thống. Ngân hàng nào có tỷ lệ tiền gửi không kỳ hạn (CASA) cao sẽ có chi phí vốn đầu vào rẻ, từ đó duy trì được NIM vượt trội.',
+    benchmark: 'Tại Việt Nam, nhóm ngân hàng quốc doanh có NIM quanh mức 2.6% – 3.2%; nhóm ngân hàng tư nhân năng động có thể đạt NIM từ 3.8% – 5.5%.',
+    example: 'Ngân hàng có thu nhập lãi thuần cả năm 36.000 tỷ trên quy mô tài sản sinh lãi bình quân 900.000 tỷ → NIM = 4.0%.'
+  },
+  {
+    name: 'Tỷ lệ nợ xấu NPL',
+    fullName: 'Non-Performing Loan Ratio — Tỷ lệ nợ xấu nội bảng',
+    group: 'Ngân hàng',
+    formula: '(Nợ nhóm 3 + Nợ nhóm 4 + Nợ nhóm 5) / Tổng dư nợ cho vay khách hàng',
+    meaning: 'Đo lường chất lượng danh mục tín dụng và rủi ro mất vốn của ngân hàng.',
+    warning: 'Nợ được cơ cấu giữ nguyên nhóm và nợ nhóm 2 (cần chú ý) tăng mạnh là nguồn phát sinh nợ xấu tương lai.',
+    detail: 'Nợ ngân hàng chia làm 5 nhóm: Nhóm 1 (Đủ tiêu chuẩn), Nhóm 2 (Cần chú ý - quá hạn 10–90 ngày), Nhóm 3 (Dưới tiêu chuẩn), Nhóm 4 (Nghi ngờ) và Nhóm 5 (Có khả năng mất vốn).',
+    benchmark: 'Ngân hàng quản trị rủi ro tốt thường giữ NPL dưới 1.5% và tỷ lệ bao phủ nợ xấu (Quỹ dự phòng / Nợ xấu) trên 100% – 150%.',
+    example: 'Tổng dư nợ cho vay 500.000 tỷ, trong đó nợ nhóm 3–5 là 6.000 tỷ → NPL = 6.000 / 500.000 = 1.2%.'
+  }
 ];
 
 /* ---------- 4. TRỌN BỘ 44 MÔ HÌNH NẾN NHẬT ----------
