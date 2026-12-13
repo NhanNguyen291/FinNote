@@ -277,12 +277,83 @@ function renderCandles() {
 
 /* ---------- Điều phối tab, tìm kiếm, theme ---------- */
 function render() {
-  ({
-    modules: renderModules,
-    glossary: renderGlossary,
-    ratios: renderRatios,
-    candles: renderCandles
-  })[state.tab]();
+  let banner = $('#globalSearchBanner');
+  if (!banner) {
+    banner = document.createElement('div');
+    banner.id = 'globalSearchBanner';
+    banner.className = 'hidden flex flex-wrap items-center justify-between gap-3 pb-4 mb-6 border-b border-emerald-100 dark:border-line';
+    $('main').insertBefore(banner, $('main').firstChild);
+  }
+
+  const filterIds = ['#moduleFilter', '#glossaryFilter', '#ratioFilter', '#candleGroupFilter', '#candleSignalFilter'];
+
+  if (!state.q) {
+    banner.classList.add('hidden');
+    $('#tabs').classList.remove('hidden');
+    filterIds.forEach((id) => $(id)?.classList.remove('hidden'));
+    document.querySelectorAll('.tab-panel').forEach((p) => {
+      p.classList.remove('mb-10');
+      p.classList.toggle('hidden', p.id !== 'tab-' + state.tab);
+    });
+    ({
+      modules: renderModules,
+      glossary: renderGlossary,
+      ratios: renderRatios,
+      candles: renderCandles
+    })[state.tab]();
+    return;
+  }
+
+  // Khi gõ từ khóa: quét và hiển thị kết quả từ cả 4 mục
+  $('#tabs').classList.add('hidden');
+  filterIds.forEach((id) => $(id)?.classList.add('hidden'));
+
+  const saved = {
+    module: state.module,
+    pillar: state.pillar,
+    group: state.group,
+    candleGroup: state.candleGroup,
+    candleSignal: state.candleSignal
+  };
+  state.module = state.pillar = state.group = state.candleGroup = state.candleSignal = 'all';
+
+  renderModules();
+  renderGlossary();
+  renderRatios();
+  renderCandles();
+
+  Object.assign(state, saved);
+
+  const sections = [
+    ['#tab-modules', '#moduleList'],
+    ['#tab-glossary', '#glossaryList'],
+    ['#tab-ratios', '#ratioList'],
+    ['#tab-candles', '#candleList']
+  ];
+
+  let total = 0;
+  sections.forEach(([panelId, listId]) => {
+    const count = $(listId).querySelectorAll('article').length;
+    total += count;
+    $(panelId).classList.toggle('hidden', count === 0);
+    $(panelId).classList.toggle('mb-10', count > 0);
+  });
+
+  banner.innerHTML = `
+    <div>
+      <h2 class="font-serif text-xl font-semibold">Kết quả tìm kiếm toàn trang</h2>
+      <p class="text-sm text-slate-500 dark:text-slate-400">Tìm thấy <strong>${total}</strong> kết quả cho “${state.q}” trên tất cả các mục.</p>
+    </div>
+    <button type="button" id="clearSearchBtn" class="btn-ghost text-sm">✕ Xóa tìm kiếm</button>
+  `;
+  banner.classList.remove('hidden');
+  $('#clearSearchBtn').onclick = () => {
+    state.q = '';
+    $('#search').value = '';
+    render();
+  };
+
+  setEmpty(total);
 }
 
 function switchTab(tab) {
