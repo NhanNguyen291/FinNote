@@ -16,7 +16,7 @@ const LEARNING_MODULES = [
         practicalNote: 'Nhiều CTCK cho ứng trước tiền bán (có tính phí) — kiểm tra biểu phí trước khi dùng.' },
       { title: 'Biên độ dao động giá',
         summary: 'Giới hạn tăng/giảm giá trong ngày so với giá tham chiếu, khác nhau theo từng sàn.',
-        keyPoints: ['HOSE: ±7%', 'HNX: ±10%', 'UPCoM: ±15%', 'Ngày giao dịch đầu tiên biên độ rộng hơn (HOSE ±20%)'],
+        keyPoints: ['HOSE: ±7%', 'UPCoM: ±15%', 'Ngày giao dịch đầu tiên biên độ rộng hơn (HOSE ±20%)'],
         practicalNote: 'Giá trần màu tím, sàn màu xanh lam trên bảng giá. Trần “trắng bên bán” là tín hiệu cầu rất mạnh.' },
       { title: 'Các loại lệnh cơ bản',
         summary: 'Lệnh LO, ATO, ATC, MP được dùng trong các phiên khác nhau.',
@@ -128,10 +128,31 @@ const FINANCIAL_RATIOS = [
     name: 'ROE',
     fullName: 'Return on Equity — Tỷ suất sinh lời trên vốn chủ sở hữu',
     group: 'Sinh lời',
-    formula: 'LNST / Vốn chủ sở hữu bình quân',
+    formula: 'Return / Equity (Lợi nhuận sau thuế / Vốn chủ sở hữu bình quân)',
     meaning: 'Hiệu quả sinh lời trên vốn của cổ đông.',
     warning: 'ROE cao nhờ đòn bẩy nợ lớn thì rủi ro cao.',
-    detail: 'Theo mô hình phân tích DuPont, ROE = Biên lợi nhuận ròng × Vòng quay tổng tài sản × Đòn bẩy tài chính. Đây là chỉ số quan trọng nhất phản ánh năng lực tạo ra lãi kép cho cổ đông của ban lãnh đạo.',
+    detail: `
+      <p class="mb-3">ROE đo lường năng lực tạo ra lợi nhuận trên mỗi đồng vốn của cổ đông. Theo phân tích <strong>DuPont</strong>, ROE được tách thành 3 động lực chính:</p>
+      <div class="p-3.5 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 mb-2">
+        <p class="font-semibold text-amber-800 dark:text-amber-300 mb-3">
+          ROE = Net Profit Margin × Asset Turnover × Financial Leverage
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+          <div class="p-2.5 rounded-lg bg-white dark:bg-card border border-amber-100 dark:border-line">
+            <p class="font-semibold text-amber-700 dark:text-amber-400">Net Profit Margin</p>
+            <p class="text-slate-600 dark:text-slate-300 mt-0.5">Biên lợi nhuận ròng</p>
+          </div>
+          <div class="p-2.5 rounded-lg bg-white dark:bg-card border border-amber-100 dark:border-line">
+            <p class="font-semibold text-amber-700 dark:text-amber-400">Asset Turnover</p>
+            <p class="text-slate-600 dark:text-slate-300 mt-0.5">Vòng quay tài sản</p>
+          </div>
+          <div class="p-2.5 rounded-lg bg-white dark:bg-card border border-amber-100 dark:border-line">
+            <p class="font-semibold text-amber-700 dark:text-amber-400">Financial Leverage</p>
+            <p class="text-slate-600 dark:text-slate-300 mt-0.5">Đòn bẩy tài chính</p>
+          </div>
+        </div>
+      </div>
+    `,
     benchmark: 'Doanh nghiệp chất lượng cao thường duy trì ROE ổn định trên 15% – 20%/năm liên tục trong 3–5 năm. Nếu ROE thấp hơn lãi suất tiết kiệm ngân hàng (5–6%), doanh nghiệp đang sử dụng vốn kém hiệu quả.',
     example: 'Vốn chủ sở hữu đầu năm 1.000 tỷ, cuối năm 1.200 tỷ (bình quân 1.100 tỷ), LNST cả năm đạt 220 tỷ → ROE = 220 / 1.100 = 20%.'
   },

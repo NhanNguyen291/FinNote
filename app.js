@@ -25,7 +25,7 @@ const chips = (el, items, current, onPick) => {
 };
 const setEmpty = (n) => $('#emptyState').classList.toggle('hidden', n > 0);
 
-/* ---------- Tab 1: Chuyên đề ---------- */
+/* ---------- Tab 1: Kiến thức ---------- */
 function renderModules() {
   chips($('#moduleFilter'), LEARNING_MODULES.map((m) => m.name), state.module, (v) => { state.module = v; renderModules(); });
   let count = 0;
@@ -90,13 +90,13 @@ function openRatioModal(idx) {
 
     <div class="space-y-3 text-sm leading-relaxed">
       <div>
-        <p class="font-semibold text-emerald-700 dark:text-emerald-400 mb-0.5">Bản chất & Ý nghĩa phân tích:</p>
+        <p class="font-semibold text-emerald-700 dark:text-emerald-400 mb-0.5">Ý nghĩa phân tích:</p>
         <p>${r.detail || r.meaning}</p>
       </div>
 
       ${r.benchmark ? `
       <div>
-        <p class="font-semibold text-emerald-700 dark:text-emerald-400 mb-0.5">Ngưỡng tham chiếu trên thực tế:</p>
+        <p class="font-semibold text-emerald-700 dark:text-emerald-400 mb-0.5">Ngưỡng tham chiếu thực tế:</p>
         <p>${r.benchmark}</p>
       </div>` : ''}
 
@@ -105,10 +105,6 @@ function openRatioModal(idx) {
         <p class="font-semibold mb-0.5">Ví dụ minh họa:</p>
         <p>${r.example}</p>
       </div>` : ''}
-
-      <div class="p-3 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 text-amber-800 dark:text-amber-300">
-        <strong>Bẫy thường gặp:</strong> ${r.warning}
-      </div>
     </div>
   `;
   modal.classList.remove('hidden');
@@ -134,8 +130,7 @@ function renderRatios() {
         <p class="mb-3">${hl(r.meaning)}</p>
       </div>
       <div>
-        <p class="text-sm text-amber-700 dark:text-amber-400 mb-2"><strong>Bẫy thường gặp:</strong> ${hl(r.warning)}</p>
-        <p class="text-xs font-medium text-emerald-700 dark:text-emerald-400 text-right">Bấm để xem chi tiết & ví dụ →</p>
+        <p class="text-xs font-medium text-emerald-700 dark:text-emerald-400 text-right">Bấm để xem chi tiết →</p>
       </div>
     </article>`).join('');
   setEmpty(list.length);
