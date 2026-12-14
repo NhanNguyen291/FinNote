@@ -44,7 +44,7 @@ function initHero() {
     { tab: 'modules', title: '1. Kiến thức', badge: `${totalLessons} bài học`, sub: `${LEARNING_MODULES.length} chuyên đề nền tảng` },
     { tab: 'glossary', title: '2. Từ điển thuật ngữ', badge: `${GLOSSARY_TERMS.length} thuật ngữ`, sub: 'Vĩ mô – Tiền tệ – Tỷ giá' },
     { tab: 'ratios', title: '3. Chỉ số & Công thức', badge: `${FINANCIAL_RATIOS.length} chỉ số`, sub: 'Công thức & ví dụ thực tế' },
-    { tab: 'candles', title: '4. Mô hình Nến Nhật', badge: `${CANDLESTICK_PATTERNS.length} mô hình`, sub: 'Biểu đồ OHLC trực quan' }
+    { tab: 'candles', title: '4. Mẫu hình Nến Nhật', badge: `${CANDLESTICK_PATTERNS.length} mẫu hình`, sub: 'Biểu đồ OHLC trực quan' }
   ];
 
   $('#quickStats').innerHTML = stats.map((s) => `
@@ -59,7 +59,7 @@ function initHero() {
     </button>
   `).join('');
 
-  // Chọn ngẫu nhiên 1 chỉ số hoặc 1 mô hình nến nổi bật hôm nay
+  // Chọn ngẫu nhiên 1 chỉ số hoặc 1 mẫu hình nến nổi bật hôm nay
   const pickRatio = Math.random() < 0.5 && FINANCIAL_RATIOS.length > 0;
   if (pickRatio) {
     const idx = Math.floor(Math.random() * FINANCIAL_RATIOS.length);
@@ -82,7 +82,7 @@ function initHero() {
     const p = CANDLESTICK_PATTERNS[idx];
     $('#spotlightCard').innerHTML = `
       <div class="flex items-center justify-between gap-2 mb-2">
-        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">✦ Mô hình nến hôm nay</span>
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">✦ Mẫu hình nến hôm nay</span>
         <span class="badge badge-${p.signal}">${p.signalLabel}</span>
       </div>
       <div class="flex items-center gap-3 mb-2.5">
@@ -289,11 +289,11 @@ function renderRatios() {
   setEmpty(list.length);
 }
 
-/* ---------- Tab 4: Mô hình Nến Nhật (Màu chuẩn sàn VN trên nền trắng trơn) ---------- */
+/* ---------- Tab 4: Mẫu hình Nến Nhật (Màu chuẩn sàn VN trên nền trắng trơn) ---------- */
 function getCandleColor(p, c) {
   const eng = (p.english || '').toLowerCase();
 
-  // Nến Doji (Mở cửa ≈ Đóng cửa): tô xanh hoặc đỏ theo tín hiệu của mô hình
+  // Nến Doji (Mở cửa ≈ Đóng cửa): tô xanh hoặc đỏ theo tín hiệu của mẫu hình
   if (Math.abs(c.c - c.o) <= 1.5) {
     if (p.signal === 'bullish' || eng.includes('dragonfly')) return '#16A34A'; // Xanh lá (Tăng)
     if (p.signal === 'bearish' || eng.includes('gravestone')) return '#DC2626'; // Đỏ (Giảm)

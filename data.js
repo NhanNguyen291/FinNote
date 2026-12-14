@@ -235,7 +235,7 @@ const FINANCIAL_RATIOS = [
   }
 ];
 
-/* ---------- 4. TRỌN BỘ 44 MÔ HÌNH NẾN NHẬT ----------
+/* ---------- 4. TRỌN BỘ 44 MẪU HÌNH NẾN NHẬT ----------
    trend: 'down' | 'up' | 'flat' (tự động vẽ 2 nến dẫn xu hướng mờ phía trước)
    level: 'support' | 'resistance' | null (vẽ đường hỗ trợ/kháng cự nét đứt)
    candles: mảng tọa độ [0..100] (0 là đỉnh khung vẽ, 100 là đáy khung vẽ)
@@ -249,7 +249,7 @@ const CANDLE_GROUPS = [
 ];
 
 const CANDLESTICK_PATTERNS = [
-  // ==================== NHÓM 1: ĐẢO CHIỀU 1 NẾN (8 MÔ HÌNH) ====================
+  // ==================== NHÓM 1: ĐẢO CHIỀU 1 NẾN (8 MẪU HÌNH) ====================
   {
     name: '1. Nến Búa', english: 'Hammer', group: 'Đảo chiều 1 nến', signal: 'bullish', signalLabel: 'Đảo chiều tăng',
     trend: 'down', level: 'support',
@@ -315,7 +315,7 @@ const CANDLESTICK_PATTERNS = [
     tradeIdea: 'Bán/chốt lời khi giá phá đáy nến; dừng lỗ đặt trên đỉnh mức mở cửa của nến.'
   },
 
-  // ==================== NHÓM 2: ĐẢO CHIỀU 2 NẾN (12 MÔ HÌNH) ====================
+  // ==================== NHÓM 2: ĐẢO CHIỀU 2 NẾN (12 MẪU HÌNH) ====================
   {
     name: '9. Nhấn Chìm Tăng', english: 'Bullish Engulfing', group: 'Đảo chiều 2 nến', signal: 'bullish', signalLabel: 'Đảo chiều tăng',
     trend: 'down', level: 'support',
@@ -410,17 +410,17 @@ const CANDLESTICK_PATTERNS = [
     candles: [{ o: 40, h: 14, l: 44, c: 18 }, { o: 48, h: 46, l: 78, c: 74 }],
     psychology: 'Sau một nến tăng, nến thứ hai bất ngờ mở cửa tạo khoảng trống giảm sâu (gap down) dưới đáy nến trước và lao dốc không phanh.',
     context: 'Thường đi kèm tin xấu bất ngờ khiến toàn bộ phe mua trước đó rơi vào trạng thái thua lỗ tức thì.',
-    tradeIdea: 'Thoát vị thế mua ngay lập tức khi thấy mô hình hoàn tất; dừng lỗ đặt trên đỉnh nến giảm thứ hai.'
+    tradeIdea: 'Thoát vị thế mua ngay lập tức khi thấy mẫu hình hoàn tất; dừng lỗ đặt trên đỉnh nến giảm thứ hai.'
   },
 
-  // ==================== NHÓM 3: ĐẢO CHIỀU 3 NẾN (12 MÔ HÌNH) ====================
+  // ==================== NHÓM 3: ĐẢO CHIỀU 3 NẾN (12 MẪU HÌNH) ====================
   {
     name: '21. Sao Mai', english: 'Morning Star', group: 'Đảo chiều 3 nến', signal: 'bullish', signalLabel: 'Đảo chiều tăng mạnh',
     trend: 'down', level: 'support',
     candles: [{ o: 52, h: 48, l: 82, c: 78 }, { o: 84, h: 80, l: 92, c: 87 }, { o: 80, h: 52, l: 84, c: 56 }],
     psychology: 'Gồm 3 nến: nến giảm mạnh, tiếp theo là nến thân nhỏ (do dự) ở đáy, và kết thúc bằng nến tăng mạnh đóng cửa sâu vào thân nến thứ nhất.',
-    context: 'Mô hình đảo chiều 3 nến kinh điển ở đáy xu hướng giảm, thể hiện quá trình chuyển giao quyền lực từ phe bán sang phe mua.',
-    tradeIdea: 'Vào lệnh sau khi nến thứ ba đóng cửa hoàn tất mô hình; dừng lỗ đặt dưới đáy của nến ngôi sao ở giữa.'
+    context: 'ẫu hình đảo chiều 3 nến kinh điển ở đáy xu hướng giảm, thể hiện quá trình chuyển giao quyền lực từ phe bán sang phe mua.',
+    tradeIdea: 'Vào lệnh sau khi nến thứ ba đóng cửa hoàn tất mẫu hình; dừng lỗ đặt dưới đáy của nến ngôi sao ở giữa.'
   },
   {
     name: '22. Sao Hôm', english: 'Evening Star', group: 'Đảo chiều 3 nến', signal: 'bearish', signalLabel: 'Đảo chiều giảm mạnh',
@@ -466,7 +466,7 @@ const CANDLESTICK_PATTERNS = [
     name: '27. Ba Nến Trong Tăng', english: 'Three Inside Up', group: 'Đảo chiều 3 nến', signal: 'bullish', signalLabel: 'Đảo chiều tăng',
     trend: 'down', level: 'support',
     candles: [{ o: 54, h: 50, l: 90, c: 86 }, { o: 80, h: 66, l: 84, c: 70 }, { o: 68, h: 42, l: 72, c: 46 }],
-    psychology: 'Là mô hình Harami Tăng (2 nến đầu) được xác nhận bằng một nến tăng thứ ba đóng cửa vượt hẳn lên trên đỉnh của cây nến giảm đầu tiên.',
+    psychology: 'Là mẫu hình Harami Tăng (2 nến đầu) được xác nhận bằng một nến tăng thứ ba đóng cửa vượt hẳn lên trên đỉnh của cây nến giảm đầu tiên.',
     context: 'Giúp khắc phục nhược điểm thiếu xác nhận của Harami, rất hiệu quả ở đáy hỗ trợ.',
     tradeIdea: 'Vào lệnh ngay khi nến thứ ba đóng cửa phá đỉnh nến 1; dừng lỗ đặt dưới đáy nến 1.'
   },
@@ -474,7 +474,7 @@ const CANDLESTICK_PATTERNS = [
     name: '28. Ba Nến Trong Giảm', english: 'Three Inside Down', group: 'Đảo chiều 3 nến', signal: 'bearish', signalLabel: 'Đảo chiều giảm',
     trend: 'up', level: 'resistance',
     candles: [{ o: 48, h: 12, l: 52, c: 16 }, { o: 22, h: 18, l: 36, c: 32 }, { o: 34, h: 30, l: 60, c: 56 }],
-    psychology: 'Là mô hình Harami Giảm (2 nến đầu) kèm theo nến giảm thứ ba đóng cửa thủng xuống dưới đáy của cây nến tăng đầu tiên.',
+    psychology: 'Là mẫu hình Harami Giảm (2 nến đầu) kèm theo nến giảm thứ ba đóng cửa thủng xuống dưới đáy của cây nến tăng đầu tiên.',
     context: 'Xác nhận rõ ràng sự đảo chiều giảm tại vùng kháng cự.',
     tradeIdea: 'Bán/chốt lời khi nến thứ ba đóng cửa phá đáy nến 1; dừng lỗ đặt trên đỉnh nến 1.'
   },
@@ -511,7 +511,7 @@ const CANDLESTICK_PATTERNS = [
     tradeIdea: 'Bán dứt khoát khi nến giảm thứ ba đóng cửa; dừng lỗ đặt trên đỉnh nến Doji ở giữa.'
   },
 
-  // ==================== NHÓM 4: MÔ HÌNH TIẾP DIỄN (8 MÔ HÌNH) ====================
+  // ==================== NHÓM 4: MẪU HÌNH TIẾP DIỄN (8 MẪU HÌNH) ====================
   {
     name: '33. Ba Phương Pháp Tăng Giá', english: 'Rising Three Methods', group: 'Mô hình Tiếp diễn', signal: 'bullish', signalLabel: 'Tiếp diễn tăng',
     trend: 'up', level: null,
