@@ -28,14 +28,15 @@ const chips = (el, items, current, onPick) => {
 const setEmpty = (n) => $('#emptyState').classList.toggle('hidden', n > 0);
 
 /* ---------- Hero Banner: 4 Ô chuyển mục chính & Spotlight ---------- */
-function scrollToMainSmooth() {
-  requestAnimationFrame(() => {
-    const mainEl = $('#mainContent');
-    if (!mainEl) return;
-    // Trừ sẵn 112px (chiều cao của Header + thanh 4 mục khi mở) để không bị lệch nhịp
-    const targetY = mainEl.getBoundingClientRect().top + window.scrollY - 112;
-    window.scrollTo({ top: Math.max(0, targetY), behavior: 'smooth' });
-  });
+function scrollToMainInstant() {
+  const mainEl = $('#mainContent');
+  if (!mainEl) return;
+  const stickyNav = $('#stickyTabs');
+  const headerH = $('header')?.offsetHeight || 60;
+  // Tính chính xác vị trí đầu nội dung (trừ đi chiều cao header thực tế)
+  const navH = stickyNav && stickyNav.classList.contains('hidden') ? 45 : 0;
+  const targetY = mainEl.offsetTop - headerH - navH;
+  window.scrollTo({ top: Math.max(0, targetY), behavior: 'instant' });
 }
 
 function initHero() {
@@ -554,20 +555,25 @@ function initStickyTabs() {
   const quickStats = $('#quickStats');
   if (!stickyNav || !quickStats) return;
 
+  let isSwitching = false;
+
   const updateVisibility = () => {
+    if (isSwitching) return;
     if (state.q) {
       stickyNav.classList.add('hidden');
       return;
     }
-    // Khi đáy của 4 ô ở trên trôi qua thanh header (60px), hiện thanh 4 mục trên cùng
     const passedQuickStats = quickStats.getBoundingClientRect().bottom <= 60;
     stickyNav.classList.toggle('hidden', !passedQuickStats);
   };
 
-stickyNav.querySelectorAll('.tab-btn').forEach((b) => {
+  stickyNav.querySelectorAll('.tab-btn').forEach((b) => {
     b.onclick = () => {
+      isSwitching = true;
       switchTab(b.dataset.tab);
-      scrollToMainSmooth();
+      scrollToMainInstant();
+      stickyNav.classList.remove('hidden');
+      requestAnimationFrame(() => { isSwitching = false; });
     };
   });
 
