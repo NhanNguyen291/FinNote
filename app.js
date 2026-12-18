@@ -109,13 +109,13 @@ function initHero() {
   document.querySelectorAll('.stat-tab').forEach((btn) => {
     btn.onclick = () => {
       switchTab(btn.dataset.tab);
-      scrollToMainSmooth();
+      scrollToMainInstant();
     };
   });
   document.querySelectorAll('[data-jump]').forEach((btn) => {
     btn.onclick = () => {
       switchTab(btn.dataset.jump);
-      $('#mainContent')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      scrollToMainInstant();
     };
   });
 }
@@ -409,15 +409,13 @@ function renderCandles() {
     );
 
   $('#candleList').innerHTML = list.map((p) => `
-    <article class="note-card card-hover flex flex-col justify-between">
+    <article onclick="openCandleModal(${p.rawIdx})" role="button" tabindex="0"
+      onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCandleModal(${p.rawIdx})}"
+      class="note-card card-hover cursor-pointer flex flex-col justify-between">
       <div>
-        <button type="button" onclick="openCandleModal(${p.rawIdx})" title="Bấm để phóng to hình minh họa"
-          class="candle-banner-box mb-3.5 group cursor-zoom-in">
+        <div class="candle-banner-box mb-3.5">
           ${buildCandleSVGMarkup(p, 210, 126)}
-          <span class="absolute bottom-2 right-2 text-[11px] px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 opacity-85 group-hover:opacity-100">
-            Phóng to ⤢
-          </span>
-        </button>
+        </div>
 
         <div class="flex flex-wrap items-center gap-1.5 mb-2">
           <span class="badge">${p.group}</span>
@@ -522,13 +520,6 @@ function render() {
   $('#clearSearchBtn').onclick = () => syncSearchInput('');
 
   setEmpty(total);
-}
-
-function switchTab(tab) {
-  state.tab = tab;
-  document.querySelectorAll('.stat-tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
-  document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('hidden', p.id !== 'tab-' + tab));
-  render();
 }
 
 function initTheme() {
