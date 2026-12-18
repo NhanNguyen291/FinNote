@@ -143,14 +143,14 @@ function renderModules() {
     count += lessons.length;
     if (!lessons.length) return '';
     return `
-      <div id="mod-sec-${i}" class="scroll-mt-20">
+      <div id="mod-sec-${i}" class="scroll-mt-32">
         <div class="flex items-center gap-3 mb-4 pb-2 border-b border-emerald-100 dark:border-line">
           <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white text-xs font-bold grid place-items-center shrink-0">0${i + 1}</span>
           <h3 class="font-serif text-xl sm:text-2xl font-bold text-emerald-800 dark:text-emerald-400">${m.name}</h3>
         </div>
         <div class="space-y-4">
           ${lessons.map((l, j) => `
-            <article id="lesson-${i}-${j}" class="note-card card-hover prose-note scroll-mt-20">
+            <article id="lesson-${i}-${j}" class="note-card card-hover prose-note scroll-mt-32">
               <h4 class="font-semibold text-lg mb-1.5 text-slate-900 dark:text-white">${hl(l.title)}</h4>
               <p class="text-slate-600 dark:text-slate-300 mb-3">${hl(l.summary)}</p>
               <ul class="list-disc pl-5 mb-3.5 space-y-1.5 text-sm sm:text-base">${l.keyPoints.map((k) => `<li>${hl(k)}</li>`).join('')}</ul>
