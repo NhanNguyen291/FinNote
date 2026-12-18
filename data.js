@@ -1,9 +1,3 @@
-/* =========================================================
-   FinNote VN — DỮ LIỆU HỌC TẬP
-   Cách thêm nội dung: sao chép một object mẫu, sửa nội dung,
-   giữ nguyên tên trường. Không cần sửa app.js.
-   ========================================================= */
-
 /* ---------- 1. CHUYÊN ĐỀ KIẾN THỨC ----------
    Mỗi chuyên đề: { id, name, lessons: [ { title, summary, keyPoints[], practicalNote } ] } */
 const LEARNING_MODULES = [
@@ -21,7 +15,34 @@ const LEARNING_MODULES = [
       { title: 'Các loại lệnh cơ bản',
         summary: 'Lệnh LO, ATO, ATC, MP được dùng trong các phiên khác nhau.',
         keyPoints: ['LO: lệnh giới hạn, đặt giá cụ thể', 'ATO/ATC: khớp tại giá mở cửa/đóng cửa', 'MP: lệnh thị trường trong phiên liên tục (HOSE)', 'Đơn vị giao dịch lô chẵn: 100 cổ phiếu'],
-        practicalNote: 'Lệnh ATC ưu tiên khớp trước LO — dễ khớp giá xấu khi thanh khoản mỏng.' }
+        practicalNote: 'Lệnh ATC ưu tiên khớp trước LO — dễ khớp giá xấu khi thanh khoản mỏng.' },
+      { title: 'Các loại lệnh giao dịch cơ bản (LO, ATO, ATC, MP, PLO)',
+        summary: 'Hiểu đúng chức năng từng loại lệnh giúp bạn chủ động kiểm soát mức giá khớp thay vì vô tình mua đuổi hoặc bán hớ.',
+        keyPoints: [
+          'Lệnh LO (Giới hạn): Đặt mua/bán tại một mức giá cụ thể hoặc tốt hơn; dùng được trong cả phiên khớp lệnh định kỳ và liên tục.',
+          'Lệnh ATO / ATC: Lệnh đặt tại giá mở cửa (ATO) và giá đóng cửa (ATC), được ưu tiên khớp trước lệnh LO để xác định giá của phiên đó.',
+          'Lệnh thị trường (MP trên HOSE; MTL, MAK, MOK trên HNX): Khớp ngay tại mức giá tốt nhất hiện có trên sổ lệnh — ưu tiên khớp nhanh hơn là chọn giá.',
+          'Lệnh PLO (Khớp lệnh sau giờ trên HNX): Mua hoặc bán ở đúng mức giá đóng cửa sau khi kết thúc phiên ATC.'
+        ],
+        practicalNote: 'Với người mới hoặc cổ phiếu thanh khoản thấp, nên ưu tiên dùng lệnh LO để tránh trượt giá. Quy định chi tiết về loại lệnh và khung giờ có thể khác nhau giữa các sàn (HOSE, HNX, UPCoM) và thay đổi khi cập nhật hệ thống giao dịch mới.'},
+      { title: 'Cổ tức, ngày GDKHQ và cách điều chỉnh giá tham chiếu',
+        summary: 'Giá cổ phiếu tự động giảm vào ngày giao dịch không hưởng quyền (GDKHQ) không phải vì cổ phiếu “tự nhiên rớt giá”, mà là phép điều chỉnh kỹ thuật.',
+        keyPoints: [
+          'Ngày GDKHQ là ngày mà người mua cổ phiếu sẽ KHÔNG còn được hưởng quyền nhận cổ tức tiền mặt, cổ phiếu thưởng hoặc quyền mua phát hành thêm của đợt đó.',
+          'Công thức điều chỉnh tham chiếu cơ bản: Giá điều chỉnh = (Giá đóng cửa phiên trước − Cổ tức tiền mặt + Giá mua ưu đãi × Tỷ lệ quyền mua) / (1 + Tỷ lệ cổ phiếu chia thêm + Tỷ lệ quyền mua).',
+          'Về lý thuyết, tổng giá trị tài sản của cổ đông ngay tại thời điểm điều chỉnh không đổi: phần giá cổ phiếu giảm đi được bù lại bằng lượng tiền hoặc cổ phiếu sắp về tài khoản.',
+          'Cổ tức bằng tiền thường mất một khoảng thời gian để chi trả vào tài khoản, còn cổ phiếu thưởng/quyền mua thường cần chờ vài tuần đến vài tháng mới được niêm yết để giao dịch.'
+        ],
+        practicalNote: 'Đừng vội mua cổ phiếu chỉ vì nghe tin “sắp chia cổ tức cao” nếu chưa kiểm tra giá đã tăng nóng trước đó hay chưa. Nếu chỉ giữ ngắn hạn, việc nhận cổ tức còn làm phát sinh thuế thu nhập cá nhân (theo quy định thuế hiện hành) và tạm chôn vốn chờ cổ phiếu về.'},
+      { title: 'Giao dịch ký quỹ (Margin), Call Margin và Force Sell',
+        summary: 'Margin là con dao hai lưỡi: khuếch đại lợi nhuận khi giá tăng nhưng cũng làm tài khoản bốc hơi nhanh gấp đôi khi thị trường giảm.',
+        keyPoints: [
+          'Margin (giao dịch ký quỹ) là việc vay tiền từ công ty chứng khoán để mua cổ phiếu, dùng chính cổ phiếu và tiền trong tài khoản làm tài sản đảm bảo.',
+          'Tỷ lệ an toàn (RTT) = Tài sản ròng / Tổng giá trị chứng khoán (công thức tính cụ thể có thể khác nhẹ giữa các CTCK). Khi giá cổ phiếu giảm, RTT tụt theo.',
+          'Call Margin (Gọi ký quỹ): Thông báo yêu cầu nộp thêm tiền hoặc bán bớt cổ phiếu khi RTT giảm xuống dưới ngưỡng cảnh báo (nhiều CTCK thường đặt quanh 30%–35%).',
+          'Force Sell (Bán giải chấp): Nếu không xử lý kịp và RTT tụt xuống dưới ngưỡng bắt buộc (thường quanh 25%–30% tùy CTCK), hệ thống sẽ tự động bán cổ phiếu để thu hồi nợ vay.'
+        ],
+        practicalNote: 'Lãi suất vay margin thường khá cao (khoảng 10%–14%/năm tùy chính sách từng CTCK và chương trình ưu đãi). Người mới nên giao dịch bằng tiền mặt trước ít nhất vài tháng cho tới khi nắm vững kỷ luật cắt lỗ.'}
     ]
   },
   {
@@ -34,7 +55,32 @@ const LEARNING_MODULES = [
       { title: 'Chất lượng lợi nhuận',
         summary: 'Lợi nhuận đẹp chưa chắc có tiền. Hãy đối chiếu với dòng tiền kinh doanh.',
         keyPoints: ['Phải thu tăng nhanh hơn doanh thu là dấu hiệu cảnh báo', 'Lợi nhuận bất thường (bán tài sản, thoái vốn) không lặp lại', 'Hàng tồn kho phình to có thể phải trích lập dự phòng'],
-        practicalNote: 'Doanh nghiệp BĐS hay ghi nhận lợi nhuận dồn vào quý 4 khi bàn giao dự án.' }
+        practicalNote: 'Doanh nghiệp BĐS hay ghi nhận lợi nhuận dồn vào quý 4 khi bàn giao dự án.' },
+      { title: 'Mối liên kết giữa 3 báo cáo tài chính',
+        summary: 'Không nên đọc riêng lẻ từng bảng số liệu — cả 3 báo cáo thực chất đang kể cùng một câu chuyện về sức khỏe doanh nghiệp dưới 3 góc độ.',
+        keyPoints: [
+          'Bảng cân đối kế toán (tại một thời điểm): Cho biết doanh nghiệp đang có gì (Tài sản) và lấy tiền từ đâu để mua (Nợ phải trả + Vốn chủ sở hữu). Luôn thỏa mãn: Tài sản = Nợ + Vốn chủ.',
+          'Báo cáo kết quả kinh doanh (trong một kỳ): Cho biết doanh nghiệp bán được bao nhiêu (Doanh thu), tốn bao nhiêu chi phí và lãi/lỗ ròng (LNST) bao nhiêu.',
+          'Báo cáo lưu chuyển tiền tệ (trong một kỳ): Cho biết tiền mặt thực sự vào/ra két qua 3 luồng: Kinh doanh (CFO), Đầu tư (CFI) và Tài chính (CFF).',
+          'Sợi dây nối: Lợi nhuận sau thuế từ KQKD chảy sang làm tăng Vốn chủ sở hữu trên Bảng cân đối (sau khi trừ cổ tức) và là điểm xuất phát của Dòng tiền kinh doanh (CFO); tiền cuối kỳ trên LCTT phải khớp với khoản Tiền & tương đương tiền trên Bảng cân đối.'],
+        practicalNote: 'Một doanh nghiệp làm ăn bền vững thường có CFO dương ổn định, tương xứng hoặc cao hơn LNST qua nhiều năm; đồng thời dùng dòng tiền kinh doanh đó để tự tài trợ mở rộng (CFI âm) hoặc trả bớt nợ, chia cổ tức.'},
+      { title: 'Chất lượng lợi nhuận và dấu hiệu “lãi trên giấy”',
+        summary: 'Doanh nghiệp báo lãi kỷ lục chưa chắc đã khỏe nếu lợi nhuận không thu được về bằng tiền mặt thật.',
+        keyPoints: [
+          'Khoản phải thu tăng nhanh hơn doanh thu: Doanh nghiệp có thể đang nới lỏng bán chịu để đẩy doanh số, kéo theo rủi ro nợ khó đòi.',
+          'Hàng tồn kho phình to bất thường: Sản phẩm có thể đang bán chậm, lỗi thời hoặc đối mặt nguy cơ phải trích lập dự phòng giảm giá.',
+          'Lợi nhuận đột biến từ hoạt động ngoài cốt lõi: Ví dụ bán tài sản, thanh lý công ty con hoặc đánh giá lại khoản đầu tư — thường không lặp lại ở các năm sau.',
+          'Dòng tiền kinh doanh (CFO) âm nhiều kỳ liên tiếp dù KQKD vẫn báo lãi dương: Đây là tín hiệu cần kiểm tra kỹ vốn lưu động và thuyết minh.'],
+        practicalNote: 'Những dấu hiệu trên chưa khẳng định doanh nghiệp gian lận (đặc biệt với ngành bất động sản hay xây dựng mang tính chu kỳ dự án), nhưng luôn là lời nhắc bạn phải soi thêm thuyết minh trước khi xuống tiền.'},
+      { title: 'Cách đọc Ý kiến kiểm toán và Thuyết minh BCTC',
+        summary: 'Trước khi xem các con số đẹp, hãy lật thẳng đến trang Ý kiến kiểm toán để biết bộ số liệu đó đáng tin đến đâu.',
+        keyPoints: [
+          'Chấp nhận toàn phần: Mức độ tin cậy cao nhất — kiểm toán xác nhận BCTC phản ánh trung thực, hợp lý trên các khía cạnh trọng yếu.',
+          'Chấp nhận ngoại trừ: Phần lớn BCTC ổn nhưng có một vài khoản mục cụ thể kiểm toán không đồng ý hoặc thiếu bằng chứng (thường đi kèm đoạn giải thích rủi ro).',
+          'Ý kiến trái ngược / Từ chối đưa ra ý kiến: Mức cảnh báo nghiêm trọng — số liệu có sai lệch trọng yếu hoặc thiếu thông tin cơ sở để kết luận.',
+          '3 phần nên đọc trong Thuyết minh: Cơ cấu tiền gửi & vay nợ (lãi suất bao nhiêu), Chi tiết các khoản phải thu/tồn kho lớn, và Giao dịch với bên liên quan.'
+        ],
+        practicalNote: 'Với BCTC quý (chưa kiểm toán) và bán niên (soát xét), hãy đặc biệt để ý các dòng “Vấn đề cần nhấn mạnh” — đây là nơi kiểm toán viên thường kín đáo nhắc tới khả năng hoạt động liên tục hoặc kiện tụng tiềm ẩn.'}
     ]
   },
   {
@@ -47,7 +93,25 @@ const LEARNING_MODULES = [
       { title: 'Lạm phát và CPI',
         summary: 'CPI đo mức thay đổi giá tiêu dùng; lạm phát cao buộc NHNN thắt chặt tiền tệ.',
         keyPoints: ['Tổng cục Thống kê công bố CPI hàng tháng', 'Quốc hội đặt mục tiêu lạm phát hàng năm', 'Lạm phát cao làm giảm giá trị thực của lợi nhuận'],
-        practicalNote: 'Giá xăng dầu và thực phẩm chiếm tỷ trọng lớn trong rổ CPI Việt Nam.' }
+        practicalNote: 'Giá xăng dầu và thực phẩm chiếm tỷ trọng lớn trong rổ CPI Việt Nam.' },
+      { title: 'Chính sách tiền tệ và chính sách tài khóa tác động tới chứng khoán',
+        summary: 'Hai “bàn tay điều tiết” lớn nhất quyết định lượng tiền chảy vào nền kinh tế và mặt bằng định giá của cả thị trường cổ phiếu.',
+        keyPoints: [
+          'Chính sách tiền tệ (Ngân hàng Nhà nước điều hành): Dùng lãi suất điều hành, nghiệp vụ thị trường mở (OMO), tỷ lệ dự trữ bắt buộc và tỷ giá để bơm hoặc hút tiền.',
+          'Khi lãi suất giảm (tiền tệ nới lỏng): Chi phí vay của doanh nghiệp rẻ hơn, lãi gửi tiết kiệm kém hấp dẫn hơn → dòng tiền thường có xu hướng tìm sang cổ phiếu và mặt bằng định giá P/E được nới rộng.',
+          'Khi lãi suất tăng (tiền tệ thắt chặt): Chi phí vốn tăng, áp lực lên các doanh nghiệp vay nợ cao (BĐS, xây dựng) và thị trường dễ điều chỉnh.',
+          'Chính sách tài khóa (Chính phủ điều hành): Gồm chi tiêu công (đầu tư hạ tầng, sân bay, cao tốc) và thuế/phí (giảm VAT, gia hạn thuế) — tác động trực tiếp đến doanh thu nhóm xây lắp, vật liệu xây dựng và tiêu dùng.'
+        ],
+        practicalNote: 'Thị trường chứng khoán thường phản ứng trước kỳ vọng (chiết khấu trước khi chính sách thật sự ngấm vào nền kinh tế). Đừng chờ tới khi mọi tin tức xấu qua hết hoặc tin tốt ngập tràn mặt báo mới hành động.'},
+      { title: 'Chu kỳ kinh tế 4 pha và sự luân chuyển nhóm ngành',
+        summary: 'Dòng tiền lớn thường không đứng yên ở một ngành mà luân chuyển theo từng giai đoạn phục hồi, mở rộng và suy giảm của nền kinh tế.',
+        keyPoints: [
+          'Pha Phục hồi (đáy lãi suất, niềm tin bắt đầu cải thiện): Nhóm nhạy lãi suất và tài chính như Chứng khoán, Ngân hàng, Bất động sản thường phản ứng sớm nhất.',
+          'Pha Mở rộng / Tăng trưởng nóng (sản xuất và tiêu dùng tăng tốc): Công nghệ, Bán lẻ, Công nghiệp, Vận tải và Hàng hóa cơ bản (Thép, Hóa chất) thường hưởng lợi.',
+          'Pha Chậm lại (lạm phát tăng, lãi suất bắt đầu nhích lên): Dòng tiền có xu hướng thận trọng hơn, ưu tiên nhóm doanh nghiệp ít nợ, định giá hợp lý hoặc Năng lượng.',
+          'Pha Suy thoái (tiêu dùng thắt chặt, lợi nhuận suy giảm): Nhóm phòng thủ như Điện, Nước, Y tế, Hàng tiêu dùng thiết yếu thường giữ giá tốt hơn mặt bằng chung.'
+        ],
+        practicalNote: 'Quy luật luân chuyển trên chỉ mang tính tham khảo chung vì mỗi chu kỳ thực tế đều chịu thêm tác động từ biến cố địa chính trị, tỷ giá và chính sách riêng của Việt Nam.'}
     ]
   },
   {
@@ -60,7 +124,27 @@ const LEARNING_MODULES = [
       { title: 'Khối lượng và đường MA',
         summary: 'Khối lượng xác nhận xu hướng; đường trung bình động (MA) làm mượt biến động giá.',
         keyPoints: ['Giá tăng kèm khối lượng tăng: xu hướng khỏe', 'MA20 cho xu hướng ngắn hạn, MA200 cho dài hạn', 'Giá cắt lên MA kèm khối lượng là tín hiệu tích cực'],
-        practicalNote: 'Cổ phiếu thanh khoản thấp dễ bị “làm giá”, tín hiệu kỹ thuật kém tin cậy.' }
+        practicalNote: 'Cổ phiếu thanh khoản thấp dễ bị “làm giá”, tín hiệu kỹ thuật kém tin cậy.' },
+      {
+        title: 'Xu hướng, Hỗ trợ – Kháng cự và vai trò của Khối lượng (Volume)',
+        summary: 'Trước khi học các chỉ báo phức tạp, hãy nắm vững 3 nền tảng đơn giản nhất của biểu đồ giá: xu hướng đi đâu, cản nằm ở đâu và dòng tiền có xác nhận không.',
+        keyPoints: [
+          'Cấu trúc xu hướng: Xu hướng tăng tạo đỉnh sau cao hơn đỉnh trước và đáy sau cao hơn đáy trước; xu hướng giảm ngược lại; đi ngang (sideway) khi giá dao động trong biên độ hẹp.',
+          'Hỗ trợ là vùng giá lực mua đủ mạnh để kìm hãm đà giảm; Kháng cự là vùng giá lực bán xuất hiện mạnh khiến giá khó vượt qua. Khi kháng cự bị phá vỡ dứt khoát, nó có thể chuyển vai trò thành hỗ trợ mới.',
+          'Khối lượng (Volume) phản ánh độ thuyết phục: Giá tăng kèm khối lượng tăng là tín hiệu tích cực; giá vượt kháng cự nhưng khối lượng quá thấp dễ là bẫy phá vỡ giả (false breakout).',
+          'Đường xu hướng (Trendline) nối tối thiểu 2–3 đáy tăng dần hoặc đỉnh giảm dần để quan sát độ dốc và điểm suy yếu của xu hướng.'
+        ],
+        practicalNote: 'Hỗ trợ và kháng cự là một “vùng giá” chứ không phải một con số chính xác từng đồng. Nên ưu tiên mua gần vùng hỗ trợ hơn là mua đuổi ngay sát vùng kháng cự cứng.'
+      },
+      { title: 'Nhập môn 3 chỉ báo phổ biến: MA/EMA, RSI và MACD',
+        summary: 'Chỉ báo kỹ thuật giúp lượng hóa xu hướng và động lượng giá, nhưng luôn cần nhớ chúng đều được tính từ dữ liệu giá trong quá khứ (có độ trễ).',
+        keyPoints: [
+          'MA / EMA (Đường trung bình động): Làm mượt nhiễu giá để nhìn rõ xu hướng. Phổ biến là MA20 (ngắn hạn), MA50 (trung hạn) và MA200 (dài hạn). EMA phản ứng nhanh với giá mới hơn so với MA thường.',
+          'Giao cắt MA: Đường ngắn cắt lên đường dài (ví dụ MA50 cắt lên MA200 — Golden Cross) báo hiệu động lượng cải thiện; cắt xuống (Death Cross) cảnh báo xu hướng suy yếu.',
+          'RSI (Chỉ số sức mạnh tương đối, thang 0–100): Thường xem vùng > 70 là quá mua và < 30 là quá bán. Đáng chú ý hơn là “phân kỳ” (giá tạo đỉnh mới cao hơn nhưng RSI tạo đỉnh sau thấp hơn).',
+          'MACD: Đo chênh lệch giữa 2 đường EMA (thường là 12 và 26) kèm đường tín hiệu (EMA 9). Dùng để theo dõi gia tốc tăng/giảm của xu hướng thông qua các cột Histogram.'
+        ],
+        practicalNote: 'Tránh nhầm lẫn rằng “RSI > 70 là phải bán ngay” — trong sóng tăng mạnh, RSI có thể neo trên 70 rất lâu. Ngoài ra, MA và MACD dễ phát sinh tín hiệu nhiễu khi thị trường đi ngang biên độ hẹp.'}
     ]
   }
 ];
