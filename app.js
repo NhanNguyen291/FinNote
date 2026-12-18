@@ -41,7 +41,7 @@ function scrollToMainInstant() {
 function initHero() {
   const totalLessons = LEARNING_MODULES.reduce((sum, m) => sum + m.lessons.length, 0);
   const stats = [
-    { tab: 'modules', title: '1. Kiến thức', badge: `${totalLessons} bài học`, sub: `${LEARNING_MODULES.length} chuyên đề nền tảng` },
+    { tab: 'modules', title: '1. Kiến thức', badge: `${totalLessons} nội dung`, sub: `${LEARNING_MODULES.length} chuyên đề nền tảng` },
     { tab: 'glossary', title: '2. Từ điển thuật ngữ', badge: `${GLOSSARY_TERMS.length} thuật ngữ`, sub: 'Vĩ mô – Tiền tệ – Tỷ giá' },
     { tab: 'ratios', title: '3. Chỉ số & Công thức', badge: `${FINANCIAL_RATIOS.length} chỉ số`, sub: 'Công thức & ví dụ thực tế' },
     { tab: 'candles', title: '4. Mẫu hình nến Nhật', badge: `${CANDLESTICK_PATTERNS.length} mẫu hình`, sub: 'Biểu đồ OHLC trực quan' }
